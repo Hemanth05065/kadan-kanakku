@@ -8,11 +8,21 @@ Fully open source: MIT-licensed code, open-weight AI models, self-hostable end t
 > *"Murugan anna, 240 rupees, arisi and oil, kadan"*
 > 🔊 *"Murugan anna, 240 roobaai kadan. Mottham baaki 1,140."* — saved 3 seconds later unless you say *"venaam"*.
 
+**Status: a working prototype.** Everything on this page runs today, with one command and no keys:
+
+```powershell
+docker compose up --build
+```
+
+then open http://localhost:8080 in Chrome or Edge. [What's built so far](#whats-built-so-far) lists what is done and how each part was checked; [What's next](#whats-next) is the road from prototype to real shops.
+
 ---
 
 ## The problem
 
 A provision-shop owner sells on credit to dozens of regulars a day, at a noisy counter, hands full, eyes on the customer. Entries get skipped, amounts get disputed, month-end turns into arguments. Ledger apps exist, but they need typing — in English — which these owners have no time (and often no comfort) for.
+
+**Who it's for:** the owner at the counter, at home with WhatsApp and UPI but not with typing English. India has 12–13 million kirana and neighbourhood stores (Invest India; ISB counts more than 12 million outlets); Tamil Nadu, our first market, has roughly 7 lakh by our own estimate from the state's share of the population. Their customers use it too: they get reminders and pay links on WhatsApp.
 
 ## What it does
 
@@ -224,28 +234,81 @@ CI runs all of the above (eval must stay ≥ 95%), the build, a Deno type-check 
 
 Hindi ([hi.js](src/i18n/hi.js)) and Telugu ([te.js](src/i18n/te.js)) were added exactly this way. Copy [src/i18n/ta.js](src/i18n/ta.js) to e.g. `kn.js`, translate `labels`, `replies`, `whatsapp`, fill `lexicon` and `numbers` (spellings in Latin and native script), and register it in [src/i18n/index.js](src/i18n/index.js). Labels, replies and the on-device parser pick it up automatically.
 
-## Status against the brief
+## What's built so far
 
-| Done-when item | Status |
+This is a hackathon prototype, but every item below works today in demo mode, from a fresh clone.
+
+**At the counter**
+- Voice entries: credit, payment, balance questions, today's total and undo, by holding the mic or in hands-free mode, in Tamil (Latin or Tamil script), English, Tanglish, Hindi and Telugu.
+- Every entry is read back aloud and saved 3 seconds later, unless the owner says *"venaam"* or taps Undo.
+- It asks instead of guessing: a missing amount, two names that sound alike (the answer becomes an alias), a new customer, an amount over ₹2,000, or noisy audio. After two failed tries it opens the manual form and keeps the clip in *Needs review*.
+- Every entry keeps its transcript and voice clip, for disputes. A typing box and a manual form work without a mic.
+
+**Speech and understanding**
+- Speech to text on the phone, offline after one download: Whisper tiny / base / small, Swanada (trained on Indian languages, 27 MB) and a Tamil-retrained Whisper medium.
+- Our own Tamil + English grammar on the phone: numbers in four languages, including spoken forms like *இருநூத்தி நாப்பது* (240), and customer names matched by sound.
+- Optional server: Whisper large-v3 and an open LLM behind Supabase edge functions, cross-checked by the grammar.
+- Hands-free listening with the Silero voice detector, deaf while the app speaks and deaf to shop chatter.
+- The shop voice: replies stitched from phrases a real person records once, or the phone's own voice.
+
+**Getting paid**
+- *Collect today*: who to ask for money, most urgent first, with the reason and a one-tap WhatsApp reminder.
+- UPI: a QR for the exact balance (also by voice), a pay link in every reminder and statement, and a standalone pay page that opens any UPI app. Money goes bank to bank.
+- Month-end statement per customer (print to PDF or send on WhatsApp) and a 30+ days unpaid list.
+
+**The shop**
+- Offline-first installable web app: entries are kept on the phone (IndexedDB) and it opens with no internet after the first visit.
+- Optional cloud mode: phone sign-in, sync, backup and staff accounts, each shop isolated by row-level security.
+- Screens in English, Tamil, Hindi and Telugu. A seeded demo shop, the demo autopilot and the Accuracy lab.
+
+**Run and check**
+- One command, no keys and no `.env`: `docker compose up --build` serves the app on port 8080.
+- 273 automated tests and the understanding eval (77 counter phrases, 100%, 0 silent wrong saves) run on every push.
+
+### How each part was checked
+
+| Part | Status |
 |---|---|
-| Credit & payment entries saved and confirmed aloud in Tamil or English | ✅ verified in the browser (typed path) and unit tests; mic path needs a phone check |
+| Runs from a fresh clone with one command | ✅ `docker compose up` built and served the app on a clean GitHub runner from a fresh checkout, with no `.env` and no keys. In a fresh Chrome profile, with nothing cached: main screen, typed entries and undo, a payment, a big amount waiting for "yes", a new customer, customers and statement, UPI QR and pay page, Collect today, the Tamil screen, the full demo and working offline |
+| Credit & payment entries saved and confirmed aloud in Tamil or English | ✅ unit tests; in the browser, typed and spoken: recorded speech played into the page as the microphone was transcribed on the device (Whisper base) and saved; still to try on a real phone mic |
 | Balance queries correct | ✅ computed live from entries, never stored |
 | New and similar names trigger questions; corrections become aliases | ✅ verified in the browser |
-| Mixed-language numbers parse | ✅ 40+ number tests incl. Tamil script |
+| Mixed-language numbers parse | ✅ 50+ number tests incl. Tamil script and spoken joining forms (*இருநூத்தி நாப்பது* = 240) |
 | Noisy audio is re-asked, never saved wrong | ✅ quality gate verified on real speech with added noise |
 | Voice undo | ✅ verified |
 | Offline sync | ✅ outbox + pull tested with faked IndexedDB/Supabase; schema + RLS tested on real Postgres (PGlite); still to try against a live Supabase project |
-| WhatsApp reminders | ✅ Tamil and English `wa.me` messages |
-| On-device Whisper | ✅ verified in the browser: 11 s clip transcribed in 2.1 s |
+| WhatsApp reminders | ✅ Tamil and English `wa.me` messages, with a pay link |
+| On-device Whisper | ✅ verified in the browser: 11 s clip transcribed in 2.1 s; Whisper base (73 MB) downloads from scratch in about 35 s on our connection |
 | Tamil-trained on-device models | Swanada: ✅ downloads (27 MB), loads offline from cache and transcribes in the browser (4.5 s of audio in 0.3 s); Tamil accuracy still to measure on real voices in the Accuracy lab. Tamil Whisper medium: listed, uses the same tested Whisper path, not downloaded here (776 MB) |
 | Collect today | ✅ unit-tested; card, reasons, WhatsApp link and the spoken question checked in the browser |
-| UPI payments | ✅ unit-tested; in the browser: UPI ID saved, "Murugan anna-ku QR kaattu" opened the QR for ₹900, the customer page, statement and reminders carry the QR / pay link, and the pay link opens the standalone pay page with the right upi:// link; still to scan with a real UPI app |
-| Hands-free listening | ✅ unit-tested; in the browser, with recorded speech played into the page as the microphone: Silero loaded, a sentence was heard, transcribed on the device and saved, chatter and a stray "No." were ignored, "No." mid-question and right after the save chime were acted on; still to try with a real mic in a real shop |
+| UPI payments | ✅ unit-tested; in the browser: UPI ID saved, "Murugan anna-ku QR kaattu" opened the QR for the balance, the customer page, statement and reminders carry the QR / pay link, and the pay link opens the standalone pay page with the right upi:// link; still to scan with a real UPI app |
+| Hands-free listening | ✅ unit-tested; in the browser, with recorded speech played into the page as the microphone: Silero loaded, sentences were heard, transcribed on the device and acted on, chatter and a stray "No." were ignored, "No." mid-question and right after the save chime were acted on; still to try with a real mic in a real shop |
 | Shop voice (recorded human voice) | ✅ stitching, Tamil numbers, clip clean-up and fallbacks unit-tested; save → stitch → play and file export/import verified in the browser with generated test audio; still to record a real voice on a real phone mic |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help, and [docs/PITCH.md](docs/PITCH.md) for the 2-minute demo.
 
-Honest limits: Whisper tiny/base are rough on Tamil, so the Tamil-trained choices exist; how much better they are on real shop voices is not measured yet. Server `large-v3` is the main engine. The Indic Parler-TTS server is optional and slower on CPU than the phone's own voice.
+## What's next
+
+The prototype works; the next step is evidence from real shops.
+
+**1. Prove it on real counters**
+- Record real counter speech in real shops with the in-app Accuracy lab, and measure word error rate and understanding.
+- Compare Whisper, Swanada and the Tamil-retrained Whisper on that audio, and make the winner the default.
+- Try what could only be simulated here: a real phone microphone in a noisy shop, a real UPI app scanning the QR, and sync and staff accounts on a live Supabase project.
+
+**2. Make it easy to start**
+- Host it over HTTPS so a shop installs it from a WhatsApp message, with its UPI ID saved once.
+- A guided first run: add customers and record the shop voice in about 15 minutes.
+
+**3. Grow the product**
+- More languages: each is one file of labels, replies and words (Kannada, Malayalam or Marathi, for example); Hindi and Telugu came that way.
+- Understanding messy sentences with no internet, with a small open model running on the phone next to the grammar.
+- A statement link the customer can open any time, and a weekly summary for the owner: credit going out, money coming in, who is slipping.
+- An optional paid cloud backup for shops with several phones; the app itself stays free.
+
+**Launch plan:** our own neighbourhood in Tamil Nadu first (20 shops, set up in person), then spread on WhatsApp (installing is a link, and every reminder carries a pay link), then through people shops already trust (wholesalers, distributor salesmen and traders' associations), then the next states, since Hindi and Telugu are built. We'll track shops using it every week, entries a day, and how often an entry needs fixing.
+
+**Known limits today:** Whisper tiny/base are rough on Tamil, so the Tamil-trained choices exist; how much better they are on real shop voices is not measured yet. Server `large-v3` is the main engine. The Indic Parler-TTS server is optional and slower on CPU than the phone's own voice.
 
 ## License
 
