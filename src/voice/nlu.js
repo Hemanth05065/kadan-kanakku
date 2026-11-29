@@ -42,7 +42,7 @@ export function mergeParses(llm, local) {
 export async function understand(transcript, context = null) {
   const s = getState();
   const index = buildNameIndex(s.customers, s.aliases);
-  const defaultLang = PACKS[s.settings.replyLang] ? s.settings.replyLang : (s.settings.speechLang || 'ta-IN').slice(0, 2);
+  const defaultLang = PACKS[s.settings.replyLang] ? s.settings.replyLang : (s.settings.speechLang || 'en-IN').slice(0, 2);
   const local = parseLocal(transcript, { index, defaultLang });
 
   let llm = null;

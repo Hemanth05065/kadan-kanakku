@@ -6,7 +6,7 @@ import { money } from '../lib/util.js';
 /** Labels in the shop's language with English underneath. */
 export function useT() {
   const { settings } = useStore();
-  const lang = settings.uiLang || 'ta';
+  const lang = settings.uiLang || 'en';
   return {
     lang,
     t: (k) => translate(k, lang),

@@ -16,7 +16,7 @@ export const DEFAULT_DEVICE_MODEL = 'onnx-community/whisper-base';
 const engineOf = (model) => DEVICE_MODELS.find((m) => m.id === model)?.engine || 'whisper';
 /** Short name of the loaded model, shown next to what was heard. */
 export const deviceModelLabel = () => DEVICE_MODELS.find((m) => m.id === status.model)?.label || 'whisper';
-const speechLang = () => (getState().settings.speechLang || 'ta-IN').slice(0, 2);
+const speechLang = () => (getState().settings.speechLang || 'en-IN').slice(0, 2);
 
 let worker = null;
 let workerEngine = null;

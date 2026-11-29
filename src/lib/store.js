@@ -11,12 +11,12 @@ import { generateDemo } from './seed.js';
 import { supabase } from './supabase.js';
 
 const DEFAULT_SETTINGS = {
-  uiLang: 'ta', // primary label language (English shown underneath)
+  uiLang: 'en', // screen language; Tamil, Hindi or Telugu show English underneath (Settings)
   replyLang: 'auto', // auto = same language the owner spoke
   voice: 'auto', // auto | phone | server
   shopVoice: true, // speak in the recorded shop voice when it has every word of a reply
   handsFreeWait: 'normal', // hands-free: how long a pause ends a sentence (short | normal | long)
-  speechLang: 'ta-IN', // browser recognition fallback language
+  speechLang: 'en-IN', // the language the owner speaks: on-device recognition and the browser fallback
 };
 
 let state = {

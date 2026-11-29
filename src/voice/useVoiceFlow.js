@@ -472,7 +472,7 @@ export function useVoiceFlow() {
   const speakSummary = useCallback(async () => {
     stopSpeaking();
     const st = getState().settings;
-    const lang = PACKS[st.replyLang] ? st.replyLang : st.uiLang || 'ta';
+    const lang = PACKS[st.replyLang] ? st.replyLang : st.uiLang || 'en';
     await run(todayAnswer(ctxNow(), lang), null);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -480,7 +480,7 @@ export function useVoiceFlow() {
   const speakCollect = useCallback(async () => {
     stopSpeaking();
     const st = getState().settings;
-    const lang = PACKS[st.replyLang] ? st.replyLang : st.uiLang || 'ta';
+    const lang = PACKS[st.replyLang] ? st.replyLang : st.uiLang || 'en';
     await run(collectAnswer(ctxNow(), lang), null);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
