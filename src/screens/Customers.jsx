@@ -10,7 +10,7 @@ import { dayLabel } from '../lib/util.js';
 const HONORIFICS = ['', 'anna', 'akka', 'amma', 'thambi', 'sir', 'madam'];
 
 export function CustomerSheet({ open, customer, onClose, onSaved }) {
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [f, setF] = useState({
     name: customer?.name || '',
     name_ta: customer?.name_ta || '',
@@ -45,7 +45,7 @@ export function CustomerSheet({ open, customer, onClose, onSaved }) {
         <label className="block space-y-1"><BiLabel k="phone" className="text-sm font-semibold text-stone-600" />
           <input className={field} value={f.phone} onChange={set('phone')} inputMode="tel" placeholder="98xxxxxxxx" />
         </label>
-        <Button type="submit" className="w-full">{t('save')} · {en('save')}</Button>
+        <Button type="submit" className="w-full">{tt('save')}</Button>
         {customer && (
           <Button
             variant="ghost"
@@ -58,7 +58,7 @@ export function CustomerSheet({ open, customer, onClose, onSaved }) {
               }
             }}
           >
-            {t('delete')} · {en('delete')}
+            {tt('delete')}
           </Button>
         )}
       </form>
@@ -69,13 +69,13 @@ export function CustomerSheet({ open, customer, onClose, onSaved }) {
 /** 30+ days unpaid: one tap per customer opens WhatsApp with the reminder and marks it sent. */
 function OverdueList({ list, go }) {
   const { shop, settings } = useStore();
-  const { t, en, lang } = useT();
+  const { t, en, lang, tt } = useT();
   const remindLang = lang;
   if (!list.length) return <Empty k="all_clear" />;
   return (
     <div className="space-y-2">
       <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
-        💬 {t('remind_all')} · {en('remind_all')}
+        💬 {tt('remind_all')}
       </p>
       <ul className="space-y-2">
         {list.map((c) => {
@@ -111,7 +111,7 @@ function OverdueList({ list, go }) {
 export default function Customers({ go }) {
   const L = useLedger();
   const { entries, customers } = useStore();
-  const { t, en, lang } = useT();
+  const { t, en, lang, tt } = useT();
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
   const [tab, setTab] = useState('all');

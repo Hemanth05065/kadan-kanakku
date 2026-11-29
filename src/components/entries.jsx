@@ -8,7 +8,7 @@ import { parseNumber } from '../lib/numbers.js';
 const custLabel = (c) => (c ? (c.honorific ? `${c.name} ${c.honorific}` : c.name) : '—');
 
 export function EntryRow({ entry, customer, running, showCustomer = true, onClick }) {
-  const { lang } = useT();
+  const { lang, tt } = useT();
   const credit = entry.type === 'credit';
   const deleted = Boolean(entry.deleted_at);
   return (
@@ -46,7 +46,7 @@ export function EntryRow({ entry, customer, running, showCustomer = true, onClic
 /** Customer picker that matches by sound as you type ("muruga" finds Murugan). */
 function CustomerPicker({ value, onChange, initialText = '' }) {
   const { customers, aliases } = useStore();
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [q, setQ] = useState(initialText);
   const [adding, setAdding] = useState(false);
   const index = useMemo(() => buildNameIndex(customers, aliases), [customers, aliases]);
@@ -103,7 +103,7 @@ function CustomerPicker({ value, onChange, initialText = '' }) {
 
 /** Manual entry / edit form. `initial` may come from a failed voice attempt. */
 export function EntryEditor({ open, initial, title = 'manual_entry', onSubmit, onClose, onDelete }) {
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [type, setType] = useState(initial?.type || 'credit');
   const [customerId, setCustomerId] = useState(initial?.customer_id || null);
   const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : '');
@@ -169,11 +169,11 @@ export function EntryEditor({ open, initial, title = 'manual_entry', onSubmit, o
           />
         </label>
         <Button type="submit" disabled={!valid || busy} className="w-full">
-          {t('save')} · {en('save')}
+          {tt('save')}
         </Button>
         {onDelete && (
           <Button variant="ghost" className="w-full text-red-700" onClick={onDelete}>
-            {t('delete')} · {en('delete')}
+            {tt('delete')}
           </Button>
         )}
         {initial?.transcript && (
@@ -189,7 +189,7 @@ const REASON = { offline: 'reason_offline', unclear: 'reason_unclear', noisy: 'r
 /** One "Needs review" clip: listen, accept the suggestion, fix it, or discard. */
 export function ReviewCard({ entry, onEdit }) {
   const { customers } = useStore();
-  const { t, en, lang } = useT();
+  const { t, en, lang, tt } = useT();
   const s = entry.suggestion;
   const cust = s?.customer_id ? customers.find((c) => c.id === s.customer_id) : null;
   const complete = s && ['credit', 'payment'].includes(s.intent) && cust && s.amount > 0;

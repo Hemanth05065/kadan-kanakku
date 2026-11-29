@@ -94,7 +94,7 @@ export function HandsFreeButton({ phase, level, onStop }) {
 
 /** Small round switch next to the hold-to-talk button. */
 export function HandsFreeToggle({ onStart }) {
-  const { t, en, both } = useT();
+  const { t, en, both, tt } = useT();
   return (
     <button type="button" onClick={onStart} className="flex max-w-[7rem] flex-col items-center gap-1 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-2xl shadow ring-1 ring-leaf-700/30" aria-hidden>🎧</span>
@@ -122,7 +122,7 @@ const STATUS = { recording: 'listening', transcribing: 'understanding', understa
 
 export function VoicePanel({ flow }) {
   const { ui } = flow;
-  const { t, en, both } = useT();
+  const { t, en, both, tt } = useT();
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState('');
   const { customers } = useStore();
@@ -206,10 +206,10 @@ export function VoicePanel({ flow }) {
         </div>
       )}
 
-      {ui.hint && <p className="text-center text-sm text-amber-800">{t(ui.hint)} · {en(ui.hint)}</p>}
+      {ui.hint && <p className="text-center text-sm text-amber-800">{tt(ui.hint)}</p>}
       {ui.error && (
         <p className="rounded-xl bg-red-50 p-3 text-center text-sm text-red-800">
-          {t(ui.error)} · {en(ui.error)}
+          {tt(ui.error)}
         </p>
       )}
 
@@ -238,7 +238,7 @@ export function VoicePanel({ flow }) {
       ) : (
         <div className="flex justify-center gap-4 text-sm">
           <button type="button" className="py-2 text-leaf-800 underline underline-offset-4" onClick={() => setTyping(true)}>
-            ⌨ {t('type_instead')} · {en('type_instead')}
+            ⌨ {tt('type_instead')}
           </button>
           <button type="button" className="py-2 text-leaf-800 underline underline-offset-4" onClick={() => flow.openManual()}>
             ✎ {t('manual_entry')}

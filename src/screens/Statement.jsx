@@ -20,7 +20,7 @@ const RANGES = [
 export default function Statement({ id, go }) {
   const s = useStore();
   const L = useLedger();
-  const { t, en, lang } = useT();
+  const { t, en, lang, tt } = useT();
   const [range, setRange] = useState('this');
   const c = L.customerById.get(id);
 
@@ -44,7 +44,7 @@ ${t('pay_by_upi')}: ${pay.page}` : '');
   return (
     <div className="statement mx-auto max-w-lg space-y-4 px-4 pb-28 pt-3 print:max-w-none print:p-0">
       <div className="no-print flex items-center justify-between">
-        <button type="button" className="py-1 text-leaf-800" onClick={() => go(`#/customer/${id}`)}>← {t('back')} · {en('back')}</button>
+        <button type="button" className="py-1 text-leaf-800" onClick={() => go(`#/customer/${id}`)}>← {tt('back')}</button>
       </div>
 
       <div className="no-print grid grid-cols-3 gap-2">

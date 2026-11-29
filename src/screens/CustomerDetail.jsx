@@ -13,7 +13,7 @@ import { payRequest } from '../lib/upi.js';
 export default function CustomerDetail({ id, go }) {
   const s = useStore();
   const L = useLedger();
-  const { t, en, lang: uiLang } = useT();
+  const { t, en, lang: uiLang, tt } = useT();
   const [editCustomer, setEditCustomer] = useState(false);
   const [editor, setEditor] = useState(null); // { initial, entry? }
   const [showPay, setShowPay] = useState(false);
@@ -31,7 +31,7 @@ export default function CustomerDetail({ id, go }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-28 pt-3">
-      <button type="button" className="py-1 text-leaf-800" onClick={() => go('#/customers')}>← {t('back')} · {en('back')}</button>
+      <button type="button" className="py-1 text-leaf-800" onClick={() => go('#/customers')}>← {tt('back')}</button>
 
       <section className="rounded-3xl bg-leaf-800 p-5 text-white shadow-lg">
         <div className="flex items-start justify-between gap-3">
@@ -88,7 +88,7 @@ export default function CustomerDetail({ id, go }) {
       <NameVoiceRow customer={c} />
 
       <Button variant="secondary" className="w-full" onClick={() => go(`#/statement/${id}`)}>
-        📄 {t('statement')} · {en('statement')}
+        📄 {tt('statement')}
       </Button>
 
       <section className="space-y-2">
