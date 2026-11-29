@@ -212,7 +212,13 @@ npm run eval:stt -- kadan-eval.json --engine local:onnx-community/whisper-base
 
 Record phrases in the app's **Accuracy lab**, export, and score any Whisper (server with `--engine server`, or local models; models cache under `~/.cache/kadan-kanakku`). A Tamil-tuned Whisper medium exists for the browser (`santhosh63/whisper-tamil-medium-web`, 740 MB, laptops only) and in CTranslate2 form for servers; this is how you'd decide whether it beats large-v3 for your shops.
 
-CI runs all of the above (eval must stay ≥ 95%), the build, and a Deno type-check of the edge functions.
+```powershell
+node scripts/smoke.mjs http://localhost:8080/
+```
+
+Clicks through the running app in a fresh Chrome, the way a judge would: the main screen with no keys, typed credit (read back, saved after the countdown) and undo, a payment, a question in English, a big amount that waits for "yes", a new customer, the customer list and statement, the UPI QR and its pay page, Collect today with its WhatsApp reminder, the Tamil screen, the whole demo conversation, and working offline. Needs Chrome and `playwright-core` (`npm i --no-save playwright-core`).
+
+CI runs all of the above (eval must stay ≥ 95%), the build, a Deno type-check of the edge functions, and `docker compose up` from a fresh checkout with no `.env`, followed by the click-through check against the container.
 
 ## Adding a language
 
