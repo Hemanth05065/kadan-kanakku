@@ -1,4 +1,7 @@
 ﻿import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseNumber } from './numbers.js';
 import { transliterate, skeleton, scriptOf } from './translit.js';
 import { buildNameIndex, resolveName } from './names.js';
@@ -120,5 +123,21 @@ describe('language packs are complete', () => {
     const unresolved = clashes.filter((c) => !/saath|साठ|saat|सात/.test(c));
     expect(unresolved).toEqual([]);
     expect(NUMBER_BY_LANG[code].size).toBeGreaterThan(0);
+  });
+});
+
+describe('labels', () => {
+  // tt(k) shows a label once on an English screen and "native · English" otherwise.
+  // Building "t(k) · en(k)" by hand doubles it on English screens ("Search · Search").
+  it('no screen builds a doubled label by hand', () => {
+    const src = fileURLToPath(new URL('..', import.meta.url));
+    const jsx = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+      const path = join(dir, d.name);
+      return d.isDirectory() ? jsx(path) : path.endsWith('.jsx') ? [path] : [];
+    });
+    const doubled = /\{?t\('(\w+)'\)\}? · \$?\{en\('\1'\)\}/;
+    const files = jsx(src);
+    expect(files.length).toBeGreaterThan(5);
+    expect(files.filter((f) => doubled.test(readFileSync(f, 'utf8')))).toEqual([]);
   });
 });

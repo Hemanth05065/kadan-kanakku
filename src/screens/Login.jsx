@@ -20,7 +20,7 @@ function Shell({ children }) {
 }
 
 export function Login() {
-  const { t, en, tt } = useT();
+  const { t, tt } = useT();
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [sent, setSent] = useState(false);
@@ -59,7 +59,7 @@ export function Login() {
         )}
         {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <Button type="submit" className="w-full" disabled={busy || (!sent ? phone.replace(/\D/g, '').length < 10 : otp.length < 4)}>
-          {sent ? `${t('verify')} · ${en('verify')}` : `${t('send_otp')} · ${en('send_otp')}`}
+          {sent ? tt('verify') : tt('send_otp')}
         </Button>
         {sent && (
           <button type="button" className="w-full py-2 text-sm text-leaf-800 underline" onClick={() => { setSent(false); setOtp(''); }}>

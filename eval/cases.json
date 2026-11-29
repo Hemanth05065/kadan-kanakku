@@ -551,6 +551,27 @@
       "intent": "show_pay",
       "customer": "Selvi",
       "amount": null
+    },
+    {
+      "lang": "ta",
+      "text": "முருகன் அண்ணா இருநூத்தி நாப்பது ரூபாய் கடன்",
+      "intent": "credit",
+      "customer": "Murugan",
+      "amount": 240
+    },
+    {
+      "lang": "ta",
+      "text": "Lakshmi akka irunootri aimbathu kuduthaanga",
+      "intent": "payment",
+      "customer": "Lakshmi",
+      "amount": 250
+    },
+    {
+      "lang": "ta",
+      "text": "முருகன் அண்ணாவுக்கு கியூ ஆர் காட்டு",
+      "intent": "show_pay",
+      "customer": "Murugan",
+      "amount": null
     }
   ]
 }

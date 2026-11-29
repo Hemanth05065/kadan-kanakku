@@ -19,8 +19,8 @@ Before the event: record the **shop voice** on the demo phone (Settings → Shop
 
 ## Numbers worth saying
 
-- **251 automated tests**: number parsing in 4 languages, every spoken reply in the brief word for word, conversation flows, audio quality gate, hands-free sentence cutting and chatter filtering, the collection list, UPI pay links, offline sync, shop-voice stitching and Tamil number words, and the real database schema with row-level security (run on PostgreSQL via PGlite).
-- **Understanding eval** (`npm run eval:nlu`): 74 counter phrases across Tamil (Latin and Tamil script, regional phrasing), English, Hindi and Telugu, all-three-right (intent, customer, amount) **100%**, and **0 silent wrong saves**: a wrong entry is never confident enough to be saved without asking. Honest caveat: we wrote these phrases; the Accuracy lab exists to measure real shopkeepers' voices.
+- **273 automated tests**: number parsing in 4 languages, every spoken reply in the brief word for word, conversation flows, audio quality gate, hands-free sentence cutting and chatter filtering, the collection list, UPI pay links, offline sync, shop-voice stitching and Tamil number words, and the real database schema with row-level security (run on PostgreSQL via PGlite).
+- **Understanding eval** (`npm run eval:nlu`): 77 counter phrases across Tamil (Latin and Tamil script, regional phrasing), English, Hindi and Telugu, all-three-right (intent, customer, amount) **100%**, and **0 silent wrong saves**: a wrong entry is never confident enough to be saved without asking. Honest caveat: we wrote these phrases; the Accuracy lab exists to measure real shopkeepers' voices.
 - **On-device Whisper**: an 11-second clip transcribed in 2.1 s in the browser, no network. **Swanada**, a 27 MB model trained on Indian languages, transcribes 4.5 s of audio in 0.3 s.
 - **App size**: 146 KB gzipped (the QR code part loads only when a QR is shown); the on-device model (73 MB) downloads only if the owner turns it on.
 

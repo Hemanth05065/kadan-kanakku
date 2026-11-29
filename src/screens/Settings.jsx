@@ -194,7 +194,7 @@ function ShopVoiceCard({ go }) {
 /** Owner invites staff with a 6-digit code; staff sign in with their own phone and type it. */
 function StaffCard() {
   const s = useStore();
-  const { t, en, tt } = useT();
+  const { t, tt } = useT();
   const [members, setMembers] = useState([]);
   const [code, setCode] = useState(null);
   const [error, setError] = useState(null);
@@ -210,7 +210,7 @@ function StaffCard() {
       <ul className="divide-y divide-stone-100 text-sm">
         {members.map((m) => (
           <li key={m.user_id} className="flex justify-between py-2">
-            <span>{m.isMe ? `${t('you')} · ${en('you')}` : `${m.user_id.slice(0, 8)}…`}</span>
+            <span>{m.isMe ? tt('you') : `${m.user_id.slice(0, 8)}…`}</span>
             <span className="rounded-full bg-stone-100 px-2 text-xs font-semibold">{m.role === 'owner' ? t('owner') : t('staff')}</span>
           </li>
         ))}
@@ -249,7 +249,7 @@ function StaffCard() {
 
 export default function Settings({ go }) {
   const s = useStore();
-  const { t, en, tt } = useT();
+  const { t, tt } = useT();
   const w = useWhisperStatus();
   const browserSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
   const st = s.settings;
@@ -260,7 +260,7 @@ export default function Settings({ go }) {
 
       <Card>
         <p className="text-lg font-bold">{s.shop?.name}</p>
-        <p className="text-sm text-stone-500">{s.mode === 'local' ? `${t('demo_mode')} · ${en('demo_mode')}` : s.session?.user?.phone}</p>
+        <p className="text-sm text-stone-500">{s.mode === 'local' ? tt('demo_mode') : s.session?.user?.phone}</p>
       </Card>
 
       <OnDeviceAI />
