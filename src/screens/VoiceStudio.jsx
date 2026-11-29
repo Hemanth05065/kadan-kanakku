@@ -34,7 +34,7 @@ function Tab({ active, onClick, children }) {
 }
 
 function Recorder({ items, has }) {
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const r = useClipRecorder();
   const firstMissing = () => Math.max(0, items.findIndex((i) => !has(i.key)));
   const [idx, setIdx] = useState(firstMissing);
@@ -68,7 +68,7 @@ function Recorder({ items, has }) {
             }}
           />
         </div>
-        <p className="text-sm text-stone-500">{t('hold_to_record')} · {en('hold_to_record')}</p>
+        <p className="text-sm text-stone-500">{tt('hold_to_record')}</p>
         <ProblemText problem={r.problem} />
         <div className="flex items-center justify-between">
           <button type="button" className="min-h-12 px-3 text-leaf-800" onClick={() => setIdx((i) => Math.max(0, i - 1))}>← Back</button>
@@ -96,12 +96,12 @@ function Recorder({ items, has }) {
 }
 
 function Samples({ has }) {
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [note, setNote] = useState(null);
   const replies = useMemo(() => SAMPLES.map(([k, p]) => reply(k, LANG, p)), []);
   return (
     <section className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="font-bold text-leaf-900">🔊 {t('try_it')} · {en('try_it')}</h2>
+      <h2 className="font-bold text-leaf-900">🔊 {tt('try_it')}</h2>
       <ul className="space-y-2">
         {replies.map((rp) => {
           const missing = missingFor(rp, has);
@@ -183,7 +183,7 @@ function FileCard() {
  */
 export default function VoiceStudio({ go }) {
   const s = useStore();
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const { has } = useVoiceClips();
   const [tab, setTab] = useState('phrases');
   const sections = VOICE_SCRIPT[LANG].sections;
@@ -197,7 +197,7 @@ export default function VoiceStudio({ go }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-28 pt-3">
-      <button type="button" className="py-1 text-leaf-800" onClick={() => go('#/settings')}>← {t('back')} · {en('back')}</button>
+      <button type="button" className="py-1 text-leaf-800" onClick={() => go('#/settings')}>← {tt('back')}</button>
       <h1 className="text-xl font-extrabold text-leaf-900">🎙 <BiLabel k="shop_voice" /></h1>
 
       <section className="space-y-2 rounded-2xl bg-gradient-to-br from-leaf-800 to-leaf-900 p-4 text-white shadow-lg">

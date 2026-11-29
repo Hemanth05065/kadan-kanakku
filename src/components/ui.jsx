@@ -11,6 +11,8 @@ export function useT() {
     lang,
     t: (k) => translate(k, lang),
     en: (k) => translate(k, 'en'),
+    // "Label · English label" on a Tamil, Hindi or Telugu screen; the label once on an English one.
+    tt: (k) => (lang === 'en' ? translate(k, lang) : `${translate(k, lang)} · ${translate(k, 'en')}`),
     both: lang !== 'en',
   };
 }

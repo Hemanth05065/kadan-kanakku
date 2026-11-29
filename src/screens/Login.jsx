@@ -6,7 +6,7 @@ import { loadDemoIntoShop } from '../lib/store.js';
 const field = 'min-h-16 w-full rounded-2xl border-2 border-stone-300 bg-white px-4 text-2xl tracking-wide';
 
 function Shell({ children }) {
-  const { t } = useT();
+  const { t, tt } = useT();
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6 py-10">
       <div className="text-center">
@@ -20,7 +20,7 @@ function Shell({ children }) {
 }
 
 export function Login() {
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [sent, setSent] = useState(false);
@@ -72,7 +72,7 @@ export function Login() {
 }
 
 export function Onboarding() {
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [mode, setMode] = useState('create'); // create | join
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -107,7 +107,7 @@ export function Onboarding() {
           </label>
           {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <Button type="submit" className="w-full" disabled={busy || !name.trim()}>
-            {t('create_shop')} · {en('create_shop')}
+            {tt('create_shop')}
           </Button>
           <button type="button" className="w-full py-2 text-leaf-800 underline" onClick={() => { setMode('join'); setError(null); }}>
             {t('or')} · {t('join_shop')}
@@ -135,7 +135,7 @@ export function Onboarding() {
           </label>
           {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
-            {t('join_shop')} · {en('join_shop')}
+            {tt('join_shop')}
           </Button>
           <button type="button" className="w-full py-2 text-leaf-800 underline" onClick={() => { setMode('create'); setError(null); }}>
             ← {t('create_shop')}

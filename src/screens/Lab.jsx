@@ -23,7 +23,7 @@ async function toBase64(blob) {
  */
 export default function Lab({ go }) {
   const { settings } = useStore();
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const lang = speechLangCode();
   const phrases = useMemo(() => {
     const mine = data.cases.filter((c) => c.lang === lang && c.intent !== 'unclear');
@@ -96,7 +96,7 @@ export default function Lab({ go }) {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-28 pt-3">
-      <button type="button" className="py-1 text-leaf-800" onClick={() => go('#/settings')}>← {t('back')} · {en('back')}</button>
+      <button type="button" className="py-1 text-leaf-800" onClick={() => go('#/settings')}>← {tt('back')}</button>
       <h1 className="text-xl font-extrabold text-leaf-900"><BiLabel k="accuracy_lab" /></h1>
 
       <section className="space-y-3 rounded-3xl bg-white p-5 text-center shadow-sm">

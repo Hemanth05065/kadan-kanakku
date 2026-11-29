@@ -12,7 +12,7 @@ import { isVpa } from '../lib/upi.js';
 import { PaySheet } from '../components/Pay.jsx';
 
 function Choice({ k, value, options, onChange }) {
-  const { t } = useT();
+  const { t, tt } = useT();
   return (
     <div className="space-y-1">
       <BiLabel k={k} className="text-sm font-semibold text-stone-600" />
@@ -109,7 +109,7 @@ function OnDeviceAI() {
 /** The shop's UPI ID: customers pay the exact balance by QR or from a reminder link. */
 function UpiCard({ go }) {
   const s = useStore();
-  const { t } = useT();
+  const { t, tt } = useT();
   const [id, setId] = useState(s.settings.upiId || '');
   const [name, setName] = useState(s.settings.upiName || '');
   const [preview, setPreview] = useState(false);
@@ -157,7 +157,7 @@ function UpiCard({ go }) {
 /** The recorded shop voice: progress, on/off and the way into the studio. */
 function ShopVoiceCard({ go }) {
   const s = useStore();
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const { has } = useVoiceClips();
   const prog = packProgress('ta');
   const customers = s.customers.filter((c) => !c.deleted_at);
@@ -194,7 +194,7 @@ function ShopVoiceCard({ go }) {
 /** Owner invites staff with a 6-digit code; staff sign in with their own phone and type it. */
 function StaffCard() {
   const s = useStore();
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const [members, setMembers] = useState([]);
   const [code, setCode] = useState(null);
   const [error, setError] = useState(null);
@@ -225,7 +225,7 @@ function StaffCard() {
             try { setCode(await createInvite()); } catch (e) { setError(e.message); }
           }}
         >
-          + {t('add_staff')} · {en('add_staff')}
+          + {tt('add_staff')}
         </Button>
       )}
       {code && (
@@ -249,7 +249,7 @@ function StaffCard() {
 
 export default function Settings({ go }) {
   const s = useStore();
-  const { t, en } = useT();
+  const { t, en, tt } = useT();
   const w = useWhisperStatus();
   const browserSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
   const st = s.settings;
@@ -276,7 +276,7 @@ export default function Settings({ go }) {
         <Choice k="voice_output" value={st.voice} onChange={(v) => setSettings({ voice: v })} options={[['auto', 'auto'], ['phone', 'phone_voice'], ['server', 'server_voice']]} />
         <Choice k="hf_wait" value={st.handsFreeWait || 'normal'} onChange={(v) => setSettings({ handsFreeWait: v })} options={[['short', 'wait_short'], ['normal', 'wait_normal'], ['long', 'wait_long']]} />
         <Button variant="secondary" className="w-full" onClick={() => { const l = ['ta', 'en', 'hi', 'te'].includes(st.replyLang) ? st.replyLang : (st.speechLang || 'en-IN').slice(0, 2); speak(reply('credit_saved', l, { name: 'Murugan anna', nameSay: l === 'ta' ? 'முருகன் அண்ணா' : 'Murugan anna', nameKey: 'murugan anna', amt: '240', amtSay: '240', amtN: 240, total: '1,140', totalSay: '1140', totalN: 1140 })); }}>
-          🔊 {t('test_voice')} · {en('test_voice')}
+          🔊 {tt('test_voice')}
         </Button>
       </Card>
 
@@ -303,7 +303,7 @@ export default function Settings({ go }) {
       </Card>
 
       <Button variant="secondary" className="w-full" onClick={() => go('#/lab')}>
-        🎯 {t('accuracy_lab')} · {en('accuracy_lab')}
+        🎯 {tt('accuracy_lab')}
       </Button>
 
       {s.mode === 'cloud' && <StaffCard />}
@@ -315,8 +315,8 @@ export default function Settings({ go }) {
             {s.lastSync && <> · {new Date(s.lastSync).toLocaleString('en-IN')}</>}
           </p>
           {s.syncError && <p className="text-xs text-red-700">{s.syncError}</p>}
-          <Button variant="secondary" className="w-full" disabled={!s.online || s.syncing} onClick={syncNow}>↻ {t('sync_now')} · {en('sync_now')}</Button>
-          <Button variant="ghost" className="w-full text-red-700" onClick={signOut}>{t('sign_out')} · {en('sign_out')}</Button>
+          <Button variant="secondary" className="w-full" disabled={!s.online || s.syncing} onClick={syncNow}>↻ {tt('sync_now')}</Button>
+          <Button variant="ghost" className="w-full text-red-700" onClick={signOut}>{tt('sign_out')}</Button>
         </Card>
       ) : (
         <Card>
@@ -324,7 +324,7 @@ export default function Settings({ go }) {
             Demo mode keeps everything on this phone. Add Supabase keys (see README) for phone login, cloud backup, sync and server AI.
           </p>
           <Button variant="ghost" className="w-full text-red-700" onClick={() => confirm('Reset demo data?') && resetDemo()}>
-            {t('reset_demo')} · {en('reset_demo')}
+            {tt('reset_demo')}
           </Button>
         </Card>
       )}
