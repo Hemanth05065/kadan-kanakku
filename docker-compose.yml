@@ -1,0 +1,25 @@
+# Kadan Kanakku
+#
+#   docker compose up --build      then open http://localhost:8080
+#
+# Starts in demo mode: a seeded shop with 6 customers, stored in the browser. Speech runs on
+# the device (Settings → On-device AI) or in the browser; the microphone works because
+# localhost counts as a secure address. Use Chrome or Edge.
+#
+# Optional:
+#   • cloud mode (sign-in, sync, server AI): put VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+#     in a .env file next to this one before building
+#   • self-hosted AI server (Whisper + open LLM, several GB):
+#       docker compose -f ai-server/docker-compose.yml up -d
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    image: kadan-kanakku
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped

@@ -99,6 +99,16 @@ flowchart LR
 
 ## Quick start (demo mode — 1 minute)
 
+With Docker, from a fresh clone:
+
+```powershell
+docker compose up --build
+```
+
+Open http://localhost:8080 in Chrome or Edge. (Port taken? Set `PORT=9090` in a `.env` file.)
+
+Or with Node 22.18+:
+
 ```powershell
 npm install
 npm run dev
@@ -166,6 +176,7 @@ supabase/
   functions/       transcribe (Whisper), understand (open LLM), speak (Indic Parler-TTS)
   tests/           migration + row-level security tests on real Postgres (PGlite)
 ai-server/         docker-compose: speaches + Ollama (+ TTS)
+Dockerfile, docker-compose.yml, docker/nginx.conf   the app itself: build and serve with nginx (docker compose up)
 eval/              cases.json: counter phrases with expected commands
 scripts/           eval-nlu.mjs (understanding), eval-stt.mjs (speech engines), make-icons.mjs
 docs/              PITCH.md (2-minute demo), architecture.svg

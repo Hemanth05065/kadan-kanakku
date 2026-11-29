@@ -29,7 +29,7 @@ export function vocabulary() {
   return terms.slice(0, 60);
 }
 
-export const speechLangCode = () => (getState().settings.speechLang || 'ta-IN').slice(0, 2);
+export const speechLangCode = () => (getState().settings.speechLang || 'en-IN').slice(0, 2);
 
 /** Can any engine transcribe right now? (decides whether to also run browser recognition live) */
 export function engines() {

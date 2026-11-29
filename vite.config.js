@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Kadan Kanakku – கடன் கணக்கு',
         short_name: 'Kadan Kanakku',
         description: 'Voice credit ledger for kirana shops',
-        lang: 'ta',
+        lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',
