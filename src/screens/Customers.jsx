@@ -111,7 +111,7 @@ function OverdueList({ list, go }) {
 export default function Customers({ go }) {
   const L = useLedger();
   const { entries, customers } = useStore();
-  const { t, en, lang, tt } = useT();
+  const { t, lang, tt } = useT();
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
   const [tab, setTab] = useState('all');
@@ -156,7 +156,7 @@ export default function Customers({ go }) {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder={`${t('search')} · ${en('search')}`}
+        placeholder={tt('search')}
         className="min-h-14 w-full rounded-2xl border-2 border-stone-300 bg-white px-4 text-lg"
       />
       {list.length ? (

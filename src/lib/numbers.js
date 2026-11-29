@@ -19,10 +19,33 @@ export function tokenize(text) {
   s = s.replace(LETTER_DIGIT, '$1 $2');
   s = s.replace(/[^\p{L}\p{M}\p{N}.\s]/gu, ' ');
   s = s.replace(/(?<!\d)\.|\.(?!\d)/g, ' ');
-  return s
+  const tokens = s
     .split(/\s+/)
     .filter(Boolean)
     .map((raw) => ({ raw, sk: skeleton(raw), latin: transliterate(raw).toLowerCase() }));
+  return joinLetterWords(tokens);
+}
+
+// "QR" said letter by letter ("கியூ ஆர்", "क्यू आर", "q r") is one word, as when written together.
+const Q_SOUNDS = new Set(['kiyu', 'kyu']);
+const R_SOUNDS = new Set(['ar']);
+const isQ = (t) => Q_SOUNDS.has(t.sk) || t.latin === 'q';
+const isR = (t) => R_SOUNDS.has(t.sk) || t.latin === 'r';
+
+function joinLetterWords(tokens) {
+  const out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const a = tokens[i];
+    const b = tokens[i + 1];
+    if (b && isQ(a) && isR(b)) {
+      const raw = a.raw + b.raw;
+      out.push({ raw, sk: skeleton(raw), latin: transliterate(raw).toLowerCase() });
+      i++;
+    } else {
+      out.push(a);
+    }
+  }
+  return out;
 }
 
 const isDigits = (raw) => /^\d+(\.\d+)?$/.test(raw);

@@ -46,7 +46,7 @@ export function EntryRow({ entry, customer, running, showCustomer = true, onClic
 /** Customer picker that matches by sound as you type ("muruga" finds Murugan). */
 function CustomerPicker({ value, onChange, initialText = '' }) {
   const { customers, aliases } = useStore();
-  const { t, en, tt } = useT();
+  const { t, tt } = useT();
   const [q, setQ] = useState(initialText);
   const [adding, setAdding] = useState(false);
   const index = useMemo(() => buildNameIndex(customers, aliases), [customers, aliases]);
@@ -72,7 +72,7 @@ function CustomerPicker({ value, onChange, initialText = '' }) {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder={`${t('search')} · ${en('search')}`}
+        placeholder={tt('search')}
         className="min-h-14 w-full rounded-2xl border-2 border-stone-300 bg-white px-4 text-lg"
       />
       <div className="flex flex-wrap gap-2">

@@ -60,7 +60,35 @@ describe('numbers: Tamil (Latin spellings and Tamil script)', () => {
     ['rendu nooru', 200],
     ['rendu aayiram anjooru', 2500],
     ['oru latcham', 100000],
+    // hundreds joined the spoken way, ending in -i
+    ['இருநூத்தி நாப்பது', 240],
+    ['இருநூற்றி நாற்பது', 240],
+    ['irunoothi naarpathu', 240],
+    ['irunootri naarpathu', 240],
+    ['நூத்தி இருபது', 120],
+    ['முன்னூத்தி ஐம்பது', 350],
+    ['அறுநூற்றி அறுபது', 660],
+    ['ennoothi enbathu', 880],
+    ['தொள்ளாயிரத்து ஐம்பது', 950],
+    ['ஆயிரத்தி இருநூத்தி அம்பது', 1250],
+    ['இருநூத்தம்பது', 250],
   ])('%s -> %d', (text, value) => expect(parseNumber(text)).toBe(value));
+});
+
+describe('QR said letter by letter', () => {
+  it.each(['கியூ ஆர்', 'க்யூ ஆர்', 'q r', 'क्यू आर', 'క్యూ ఆర్'])('%s is one word', (text) => {
+    expect(tokenize(text)).toHaveLength(1);
+  });
+  it('leaves a lone கியூ alone', () => {
+    expect(tokenize('கியூ நிக்குது').map((t) => t.raw)).toEqual(['கியூ', 'நிக்குது']);
+  });
+  it.each([
+    'முருகன் அண்ணாவுக்கு கியூ ஆர் காட்டு',
+    'முருகன் அண்ணாவுக்கு க்யூ ஆர் காட்டு',
+    'Show the Q R code for Murugan',
+  ])('%s -> show_pay', (text) => {
+    expect(parseLocal(text, { index })).toMatchObject({ intent: 'show_pay', customer_id: 'c1' });
+  });
 });
 
 describe('numbers: mixed language', () => {
@@ -137,6 +165,10 @@ describe('local parser: the spec utterances', () => {
     expect(p('முருகன் அண்ணா இருநூற்று நாற்பது ரூபாய் அரிசி கடன்')).toMatchObject({
       intent: 'credit', customer_id: 'c1', amount: 240, language: 'ta',
     });
+  });
+  it('Tamil script credit with hundreds said the spoken way', () => {
+    expect(p('முருகன் அண்ணா இருநூத்தி நாப்பது ரூபாய் கடன்')).toMatchObject({ intent: 'credit', customer_id: 'c1', amount: 240 });
+    expect(p('முருகன் அண்ணா இருநூற்றி நாற்பது ரூபாய் கடன்')).toMatchObject({ intent: 'credit', customer_id: 'c1', amount: 240 });
   });
   it('Tamil script payment', () => {
     expect(p('லட்சுமி அக்கா 500 குடுத்தாங்க')).toMatchObject({ intent: 'payment', customer_id: 'c2', amount: 500 });
