@@ -23,6 +23,48 @@ jobs:
       - name: Production build
         run: npm run build
 
+  docker:
+    # What the judges do: a fresh clone, no .env and no keys, `docker compose up`, then open
+    # the port from docker-compose.yml. Passes only if the main screen actually appears.
+    name: Docker compose up serves the app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start with docker compose (no .env, no keys)
+        run: |
+          test ! -e .env
+          docker compose up -d --build --wait --wait-timeout 300
+      - name: Port 8080 serves the page and its files
+        run: |
+          html=$(curl -fsS http://localhost:8080/)
+          echo "$html" | grep -q '<title>Kadan Kanakku'
+          for f in $(echo "$html" | grep -oE '/(assets/[^"]+|manifest\.webmanifest)'); do
+            curl -fsS -o /dev/null "http://localhost:8080$f" && echo "ok $f"
+          done
+          curl -fsS -o /dev/null http://localhost:8080/sw.js && echo "ok /sw.js"
+      - name: The main screen appears in a browser
+        # The runner's own Chrome, driven by Playwright, waits for the demo shop to load.
+        run: |
+          mkdir -p /tmp/browser && cd /tmp/browser
+          npm init -y > /dev/null && npm install --silent --no-audit --no-fund playwright-core@1
+          node --input-type=module -e "
+            import { chromium } from 'playwright-core';
+            const browser = await chromium.launch({ channel: 'chrome' });
+            const page = await browser.newPage();
+            await page.goto('http://localhost:8080/');
+            for (const text of ['Total pending', 'Hold to talk', 'Play demo']) {
+              await page.getByText(text).first().waitFor({ timeout: 30000 });
+              console.log('shows:', text);
+            }
+            await browser.close();
+          "
+      - name: Container logs
+        if: always()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down
+
   edge-functions:
     name: Edge functions type-check
     runs-on: ubuntu-latest
