@@ -143,7 +143,7 @@ await step('"Show the QR" opens a UPI QR for the balance', async () => {
 
 await step('Pay page opens from the link', async () => {
   const p2 = await context.newPage();
-  await p2.goto(payUrl.replace(/^https?:\/\/[^/]+\//, URL_));
+  await p2.goto(payUrl); // the app builds it from its own address, so it works under a subpath too
   await p2.getByText('Pay with a UPI app').first().waitFor({ timeout: 10000 });
   await p2.close();
 });

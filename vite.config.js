@@ -3,7 +3,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Where the app is served from: '/' for Docker and local runs, '/kadan-kanakku/' for the
+// GitHub Pages live link (set by .github/workflows/pages.yml).
+const base = process.env.BASE_PATH || '/';
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -15,8 +20,8 @@ export default defineConfig({
         short_name: 'Kadan Kanakku',
         description: 'Voice credit ledger for kirana shops',
         lang: 'en',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#fffaf0',
@@ -31,7 +36,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // The on-device AI worker bundles are large; they are cached on first use instead.
         globIgnores: ['**/whisper.worker*.js', '**/swanada.worker*.js', '**/vad.worker*.js', '**/*.wasm'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         // Never cache Supabase API / function calls; the app has its own offline queue.
         navigateFallbackDenylist: [/^\/functions\//, /^\/rest\//, /^\/auth\//, /^\/storage\//],
         runtimeCaching: [

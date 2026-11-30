@@ -48,7 +48,7 @@ export default function App() {
   if (!s.ready) {
     return (
       <div className="flex h-dvh items-center justify-center">
-        <img src="/icon-192.png" alt="" className="h-20 w-20 animate-pulse rounded-3xl" />
+        <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="h-20 w-20 animate-pulse rounded-3xl" />
       </div>
     );
   }
