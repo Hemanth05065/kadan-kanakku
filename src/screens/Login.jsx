@@ -10,7 +10,7 @@ function Shell({ children }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6 py-10">
       <div className="text-center">
-        <img src="/icon-192.png" alt="" className="mx-auto h-20 w-20 rounded-3xl shadow-lg" />
+        <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="mx-auto h-20 w-20 rounded-3xl shadow-lg" />
         <h1 className="mt-4 text-3xl font-extrabold text-leaf-900">{t('app_name')}</h1>
         <p className="text-stone-600">Kadan Kanakku · voice credit ledger</p>
       </div>

@@ -1,0 +1,76 @@
+name: Live demo
+
+# Publishes the app to GitHub Pages (https://<owner>.github.io/<repo>/) on every push to main,
+# then clicks through the live site the way a judge would. Demo mode: no keys, nothing to set.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build for GitHub Pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build, served under /<repo>/
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  check:
+    name: Click through the live link
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the new version to be live
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS "${{ needs.deploy.outputs.url }}" | grep -q '<title>Kadan Kanakku' && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Click through the app in a fresh Chrome
+        run: |
+          mkdir -p /tmp/browser && (cd /tmp/browser && npm init -y > /dev/null && npm install --silent --no-audit --no-fund playwright-core@1)
+          PLAYWRIGHT_CORE=/tmp/browser/node_modules/playwright-core/index.mjs node scripts/smoke.mjs "${{ needs.deploy.outputs.url }}"
+      - name: Screenshots of failed checks
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-smoke-failures
+          path: smoke-fail-*.png
+          if-no-files-found: ignore

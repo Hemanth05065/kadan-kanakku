@@ -14,7 +14,7 @@ Fully open source: MIT-licensed code, open-weight AI models, self-hostable end t
 docker compose up --build
 ```
 
-then open http://localhost:8080 in Chrome or Edge. [What's built so far](#whats-built-so-far) lists what is done and how each part was checked; [What's next](#whats-next) is the road from prototype to real shops.
+then open http://localhost:8080 in Chrome or Edge. Or try it with nothing to install: **[hemanth05065.github.io/kadan-kanakku](https://hemanth05065.github.io/kadan-kanakku/)** (the same demo, served by GitHub Pages; it works on a phone too). [What's built so far](#whats-built-so-far) lists what is done and how each part was checked; [What's next](#whats-next) is the road from prototype to real shops.
 
 ---
 
