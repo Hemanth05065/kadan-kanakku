@@ -5,6 +5,7 @@ import { useVoiceFlow } from './voice/useVoiceFlow.js';
 import Home from './screens/Home.jsx';
 import Customers from './screens/Customers.jsx';
 import CustomerDetail from './screens/CustomerDetail.jsx';
+import Stock from './screens/Stock.jsx';
 import Settings from './screens/Settings.jsx';
 import Statement from './screens/Statement.jsx';
 import Lab from './screens/Lab.jsx';
@@ -16,6 +17,7 @@ function parseHash() {
   const [route, id] = h.split('/');
   if (route === 'customers') return { route: 'customers' };
   if (route === 'customer' && id) return { route: 'customer', id };
+  if (route === 'stock') return { route: 'stock' };
   if (route === 'settings') return { route: 'settings' };
   if (route === 'statement' && id) return { route: 'statement', id };
   if (route === 'lab') return { route: 'lab' };
@@ -60,6 +62,7 @@ export default function App() {
       {r.route === 'home' && <Home flow={flow} go={go} />}
       {r.route === 'customers' && <Customers go={go} />}
       {r.route === 'customer' && <CustomerDetail id={r.id} go={go} />}
+      {r.route === 'stock' && <Stock />}
       {r.route === 'settings' && <Settings go={go} />}
       {r.route === 'statement' && <Statement id={r.id} go={go} />}
       {r.route === 'lab' && <Lab go={go} />}

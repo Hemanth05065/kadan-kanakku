@@ -5,10 +5,28 @@ import { EntryRow, EntryEditor, ReviewCard } from '../components/entries.jsx';
 import { useStore, useLedger, updateEntry, updateCustomer, addAlias, resetDemo } from '../lib/store.js';
 import { collectionList } from '../lib/collect.js';
 import { reminderLink } from '../lib/whatsapp.js';
+import { productName, qtyText } from '../lib/products.js';
 import { money } from '../lib/util.js';
 import { payRequest } from '../lib/upi.js';
 import { PaySheet } from '../components/Pay.jsx';
 import { DEMO_SCRIPT } from '../voice/demoScript.js';
+
+/** Goods at or under their warning level. */
+function LowStock({ low, go }) {
+  const { lang } = useT();
+  if (!low.length) return null;
+  return (
+    <button type="button" onClick={() => go('#/stock')} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-red-300">
+      <span className="text-2xl" aria-hidden>📦</span>
+      <span className="min-w-0 flex-1">
+        <BiLabel k="low_stock" className="font-bold text-red-800" />
+        <span className="block text-sm text-stone-600">
+          {low.slice(0, 4).map(({ product, qty }) => `${productName(product, lang)[lang === 'en' ? 'show' : 'say']} ${qtyText(Math.max(0, qty), product.unit, lang)[lang === 'en' ? 'show' : 'say']}`).join(' · ')}
+        </span>
+      </span>
+    </button>
+  );
+}
 
 function Stat({ k, value, tone }) {
   return (
@@ -121,6 +139,13 @@ export default function Home({ flow, go }) {
 
       <main className="flex-1 space-y-4 overflow-y-auto px-4 py-3">
         <div className="grid grid-cols-2 gap-3">
+          <div className="col-span-2 flex items-center justify-between rounded-2xl bg-amber-50 p-3 text-amber-900 shadow-sm">
+            <BiLabel k="today_sales" className="text-sm font-semibold" />
+            <p className="text-right">
+              <span className="text-2xl font-extrabold"><Money value={L.today.credit + L.today.cash} /></span>
+              <span className="block text-xs"><Money value={L.today.cash} /> {t('cash')}</span>
+            </p>
+          </div>
           <Stat k="today_credit" value={L.today.credit} tone="bg-red-50 text-red-900" />
           <Stat k="today_payment" value={L.today.payment} tone="bg-leaf-50 text-leaf-900" />
           <button type="button" onClick={() => go('#/customers')} className="col-span-2 rounded-2xl bg-leaf-800 p-3 text-left text-white shadow-sm">
@@ -135,6 +160,8 @@ export default function Home({ flow, go }) {
             🔊 <BiLabel k="today_summary" className="items-center" />
           </button>
         </div>
+
+        <LowStock low={L.low} go={go} />
 
         <CollectCard flow={flow} go={go} />
 
@@ -157,7 +184,7 @@ export default function Home({ flow, go }) {
           {L.recent.length ? (
             <ul className="space-y-2">
               {L.recent.map((e) => (
-                <EntryRow key={e.id} entry={e} customer={L.customerById.get(e.customer_id)} onClick={() => go(`#/customer/${e.customer_id}`)} />
+                <EntryRow key={e.id} entry={e} customer={L.customerById.get(e.customer_id)} onClick={e.customer_id ? () => go(`#/customer/${e.customer_id}`) : undefined} />
               ))}
             </ul>
           ) : (

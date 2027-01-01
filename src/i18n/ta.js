@@ -2,12 +2,33 @@
 // on-device parser understands. To add a language (Hindi, Telugu...), copy this file,
 // translate it, and register it in ./index.js.
 
+// The goods in a sale, when their quantity was said: "2 kg sugar, ".
+const item = (what) => (what ? `${what}, ` : '');
+
 const ta = {
   code: 'ta',
   name: 'தமிழ்',
   speechLang: 'ta-IN',
 
   labels: {
+    stock: 'சரக்கு',
+    today_sales: 'இன்று விற்பனை',
+    cash_sale: 'ரொக்க விற்பனை',
+    cash: 'ரொக்கம்',
+    low_stock: 'சரக்கு கம்மி',
+    price: 'விலை',
+    no_price: 'விலை இல்லை',
+    not_counted: 'இன்னும் எண்ணல',
+    add_product: 'புது பொருள்',
+    unit: 'அளவு',
+    low_at: 'எச்சரிக்கை அளவு',
+    stock_in: 'சரக்கு வந்தது',
+    stock_count: 'இருப்பை திருத்து',
+    sold: 'விற்றது',
+    quantity: 'அளவு',
+    load_common: 'பொதுவான பொருட்களை சேர்',
+    no_products: 'பொருட்கள் இல்லை',
+    stock_say: '"50 kilo arisi sarakku vandhuchu" இல்ல "sakkarai stock evlo?" சொல்லுங்க',
     app_name: 'கடன் கணக்கு',
     home: 'முகப்பு',
     customers: 'வாடிக்கையாளர்',
@@ -171,8 +192,8 @@ const ta = {
   // p.name / p.nameSay, p.amt / p.amtSay, p.total / p.totalSay are pre-formatted by the caller.
   replies: {
     credit_saved: (p) => ({
-      show: `${p.name}, ${p.amt} roobaai kadan. Mottham baaki ${p.total}.`,
-      say: `${p.nameSay}, ${p.amtSay} ரூபாய் கடன். மொத்தம் பாக்கி ${p.totalSay}.`,
+      show: `${p.name}, ${item(p.what)}${p.amt} roobaai kadan. Mottham baaki ${p.total}.`,
+      say: `${p.nameSay}, ${item(p.whatSay)}${p.amtSay} ரூபாய் கடன். மொத்தம் பாக்கி ${p.totalSay}.`,
     }),
     payment_saved: (p) => ({
       show: `${p.name} ${p.amt} kuduthaar. Innum baaki ${p.total}.`,
@@ -203,6 +224,21 @@ const ta = {
       show: `Indru ${p.credit} kadan, ${p.payment} varavu. Mottham baaki ${p.total}.`,
       say: `இன்று ${p.creditSay} கடன், ${p.paymentSay} வரவு. மொத்தம் பாக்கி ${p.totalSay}.`,
     }),
+    cash_saved: (p) => ({ show: `${p.what}, ${p.amt} roobaai rokkam.`, say: `${p.whatSay}, ${p.amtSay} ரூபாய் ரொக்கம்.` }),
+    confirm_credit: (p) => ({ show: `${p.name}, ${p.what}, ${p.amt} roobaai kadan, sariya?`, say: `${p.nameSay}, ${p.whatSay}, ${p.amtSay} ரூபாய் கடன், சரியா?` }),
+    confirm_cash: (p) => ({ show: `${p.what}, ${p.amt} roobaai rokkam, sariya?`, say: `${p.whatSay}, ${p.amtSay} ரூபாய் ரொக்கம், சரியா?` }),
+    stock_added: (p) => ({ show: `${p.item} ${p.qty} sarakku vandhuchu. Ippo iruppu ${p.total}.`, say: `${p.itemSay} ${p.qtySay} சரக்கு வந்துச்சு. இப்போ இருப்பு ${p.totalSay}.` }),
+    stock_fixed: (p) => ({ show: `${p.item} iruppu ${p.qty}-nu maathitten.`, say: `${p.itemSay} இருப்பு ${p.qtySay} ன்னு மாத்திட்டேன்.` }),
+    confirm_stock_in: (p) => ({ show: `${p.item} ${p.qty} sarakku-la sekkattuma?`, say: `${p.itemSay} ${p.qtySay} சரக்குல சேக்கட்டுமா?` }),
+    confirm_stock_set: (p) => ({ show: `${p.item} iruppu ippo ${p.qty}, sariya?`, say: `${p.itemSay} இருப்பு இப்போ ${p.qtySay}, சரியா?` }),
+    stock_is: (p) => ({ show: `${p.item} ${p.total} irukku.`, say: `${p.itemSay} ${p.totalSay} இருக்கு.` }),
+    stock_unknown: (p) => ({ show: `${p.item} iruppu innum podala.`, say: `${p.itemSay} இருப்பு இன்னும் போடல.` }),
+    stock_low: (p) => ({ show: `Sarakku kammi: ${p.list}.`, say: `சரக்கு கம்மி: ${p.listSay}.` }),
+    stock_low_none: (p) => ({ show: `Edhuvum kammi illa.`, say: `எதுவும் கம்மி இல்ல.` }),
+    stock_unit: (p) => ({ show: `${p.item} ${p.unit} kanakkula irukku, iruppu maathala.`, say: `${p.itemSay} ${p.unitSay} கணக்குல இருக்கு, இருப்பு மாத்தல.` }),
+    price_set: (p) => ({ show: `${p.item} oru ${p.unit} ${p.amt} roobaai.`, say: `${p.itemSay} ஒரு ${p.unitSay} ${p.amtSay} ரூபாய்.` }),
+    price_unknown: (p) => ({ show: `${p.item} vilai innum podala.`, say: `${p.itemSay} விலை இன்னும் போடல.` }),
+    sales_today: (p) => ({ show: `Indru virpanai ${p.sales}, adhula rokkam ${p.cash}.`, say: `இன்னிக்கு விற்பனை ${p.salesSay} ரூபாய், அதுல ரொக்கம் ${p.cashSay} ரூபாய்.` }),
     ask_amount: () => ({ show: 'Evlo roobaai? Thirumba sollunga.', say: 'எவ்வளவு ரூபாய்? திரும்ப சொல்லுங்க.' }),
     ask_who: () => ({ show: 'Yaarukku? Peru sollunga.', say: 'யாருக்கு? பேரு சொல்லுங்க.' }),
     ask_which: (p) => ({
@@ -274,6 +310,13 @@ const ta = {
     top: ['yaaru', 'yaar', 'yaarellam', 'adhigam', 'athigam', 'ellaarum', 'யாரு', 'யார்', 'அதிகம்'],
     today: ['indru', 'inniki', 'innaiku', 'innaikku', 'innikku', 'இன்று', 'இன்னைக்கு', 'இன்னிக்கு'],
     collect: ['vasool', 'vasul', 'vasoolu', 'vasula', 'vasoola', 'வசூல்', 'வசூலு'],
+    sold: ['vithen', 'viththen', 'vithachu', 'vithaachu', 'vithutten', 'vithom', 'virpanai', 'வித்தேன்', 'விற்றேன்', 'வித்தாச்சு', 'வித்துட்டேன்', 'விற்பனை'],
+    cash: ['rokkam', 'ரொக்கம்', 'கேஷ்'],
+    stock: ['sarakku', 'iruppu', 'meedhi', 'micham', 'ஸ்டாக்', 'சரக்கு', 'இருப்பு', 'மீதி', 'மிச்சம்'],
+    arrived: ['vandhuchu', 'vanthuchu', 'vandhirukku', 'vandhachu', 'irakkunen', 'irakkiyachu', 'வந்துச்சு', 'வந்திருக்கு', 'வந்தாச்சு', 'இறக்கினேன்'],
+    price: ['vilai', 'விலை', 'ரேட்'],
+    low: ['kammi', 'kammiya', 'koranja', 'theerndhu', 'theerndhuduchu', 'கம்மி', 'கம்மியா', 'தீர்ந்து', 'தீர்ந்துடுச்சு'],
+    fix: ['dhaan', 'mattum', 'தான்', 'மட்டும்'],
     qr: ['qr', 'kyuaar', 'kiyuaar', 'scan', 'skaan', 'upi', 'gpay', 'phonepe', 'paytm', 'கியூஆர்', 'ஸ்கேன்'],
     undo: [
       'cancel', 'azhi', 'azhichidu', 'azhichudu', 'azhichiru', 'pottadha', 'pottadhu', 'pottatha', 'kadaisi',
@@ -294,8 +337,8 @@ const ta = {
       'அண்ணா', 'அண்ணே', 'அண்ணாச்சி', 'அக்கா', 'அம்மா', 'தம்பி', 'மாமா', 'ஐயா', 'சார்',
     ],
     rupee: ['roobaai', 'rubai', 'rupai', 'ruba', 'roova', 'ரூபாய்', 'ரூவா', 'ரூபா'],
-    unit: ['kilo', 'kilu', 'litre', 'packet', 'paaket', 'dozen', 'gram', 'kaal', 'arai', 'mukkal', 'கிலோ', 'லிட்டர்', 'பாக்கெட்'],
-    filler: [
+    unit: ['kilo', 'kilu', 'litre', 'packet', 'paaket', 'dozen', 'gram', 'kaal', 'arai', 'mukkal', 'கிலோ', 'லிட்டர்', 'பாக்கெட்', 'அரை', 'கால்', 'முக்கால்', 'கிராம்', 'மில்லி', 'பீஸ்', 'டஜன்'],
+    filler: ['padi', 'irukka', 'இருக்கு', 'இருக்கா', 'ஆச்சு', 'சொல்லு', 'சொல்லுங்க', 
       'um', 'oda', 'kku', 'ukku', 'kitta', 'ta', 'la', 'le', 'ah', 'aa', 'enna', 'pannu', 'pannunga', 'pannitu',
       'panniru', 'ponga', 'vandhu', 'vanthu', 'ippo', 'konjam', 'saaman', 'saamaan', 'sollu',
       'sollunga', 'last', 'customer', 'kustamar', 'kaasu', 'panam', 'irukku', 'kudu', 'ku', 'nu', 'ella', 'vandhaar',
@@ -303,7 +346,7 @@ const ta = {
       'aachu', 'aayiduchu', 'aagiduchu', 'kaattu', 'kaatu', 'kaattunga', 'kaatunga', 'code', 'காட்டு',
       'பண்ணு', 'வந்து', 'இப்போ', 'கொஞ்சம்', 'சாமான்', 'காசு', 'பணம்', 'கஸ்டமர்',
     ],
-    items: [
+    items: [ 'பிஸ்கட்', 'பிரெட்',
       'arisi', 'ennai', 'nallennai', 'paruppu', 'thuvaram', 'sakkarai', 'sarkarai', 'cheeni', 'paal', 'maavu',
       'ravai', 'uppu', 'muttai', 'vengayam', 'thakkali', 'kadugu', 'manjal', 'milagai', 'puli', 'nei', 'aval',
       'appalam', 'kadalai', 'ulundhu', 'payaru', 'thengai', 'vellam', 'theepetti', 'sopu', 'thool', 'podi',
@@ -320,6 +363,7 @@ const ta = {
   numbers: [
     [1, 'add', 'onnu', 'ondru', 'onru', 'oru', 'ஒன்று', 'ஒண்ணு', 'ஒரு'],
     [2, 'add', 'rendu', 'randu', 'irandu', 'erandu', 'இரண்டு', 'ரெண்டு'],
+    [1.5, 'add', 'onnarai', 'onnara', 'ஒன்றரை', 'ஒண்ணரை'], [2.5, 'add', 'rendarai', 'rendara', 'ரெண்டரை', 'இரண்டரை'],
     [3, 'add', 'moonu', 'munu', 'moondru', 'mundru', 'மூன்று', 'மூணு'],
     [4, 'add', 'naalu', 'nalu', 'naangu', 'nangu', 'நான்கு', 'நாலு'],
     [5, 'add', 'anju', 'anji', 'ainthu', 'aindhu', 'ainju', 'ஐந்து', 'அஞ்சு'],

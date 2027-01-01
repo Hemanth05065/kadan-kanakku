@@ -2,7 +2,8 @@
 import { startOfDay } from './util.js';
 
 export const isLive = (e) => e.status === 'confirmed' && !e.deleted_at;
-const signed = (e) => (e.type === 'credit' ? Number(e.amount) : -Number(e.amount));
+// A cash sale is paid on the spot: it never touches anyone's balance.
+const signed = (e) => (e.type === 'credit' ? Number(e.amount) : e.type === 'cash' ? 0 : -Number(e.amount));
 
 /** customer_id -> balance (positive = customer owes the shop). */
 export function balances(entries) {
@@ -22,14 +23,15 @@ export function balanceOf(entries, customerId) {
 
 export function todayStats(entries, now = new Date()) {
   const since = startOfDay(now).getTime();
-  let credit = 0, payment = 0, count = 0;
+  let credit = 0, payment = 0, cash = 0, count = 0;
   for (const e of entries) {
     if (!isLive(e) || new Date(e.created_at).getTime() < since) continue;
     count++;
     if (e.type === 'credit') credit += Number(e.amount);
+    else if (e.type === 'cash') cash += Number(e.amount);
     else payment += Number(e.amount);
   }
-  return { credit, payment, count };
+  return { credit, payment, cash, count };
 }
 
 export function totalPending(bal) {

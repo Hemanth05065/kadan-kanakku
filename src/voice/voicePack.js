@@ -29,6 +29,8 @@ const TA_PHRASES = [
   P('qr_kaattren', 'QR காட்டுறேன், ஸ்கேன் பண்ணுங்க.', 'QR kaattren, scan pannunga.', 'as in "Murugan anna, 1,140 roobaai. QR kaattren…"'),
   P('innikku', 'இன்னிக்கு', 'innikku', 'as in "innikku 3,340 roobaai kadan"'),
   P('roobaai_varavu', 'ரூபாய் வரவு.', 'roobaai varavu.', 'money received today'),
+  P('innikku_virpanai', 'இன்னிக்கு விற்பனை', 'innikku virpanai', 'as in "innikku virpanai 3,840 roobaai"'),
+  P('adhula_rokkam', 'அதுல ரொக்கம்', 'adhula rokkam', 'as in "adhula rokkam 500 roobaai"'),
   P('ask_amount', 'எவ்வளவு ரூபாய்? திரும்ப சொல்லுங்க.', 'evlo roobaai? thirumba sollunga.'),
   P('ask_who', 'யாருக்கு? பேரு சொல்லுங்க.', 'yaarukku? peru sollunga.'),
   P('yaaru', 'யாரு?', 'yaaru?', 'as in "Yaaru? Murugan anna, illa Murugesan?"'),
@@ -169,7 +171,8 @@ const gap = (ms) => ({ gap: ms });
 
 /** Builders for each reply. `name(k)` returns segments or null when that name was not recorded. */
 const TA_PLANS = {
-  credit_saved: (p, x) => [...x.optName(p.nameKey, COMMA), ...x.num(p.amtN), clip('roobaai_kadan'), gap(STOP), clip('mottham_baaki'), ...x.num(p.totalN)],
+  // The goods in a sale are not recorded words: the phone's voice reads those back in full.
+  credit_saved: (p, x) => p.what ? x.cannot('goods') : [...x.optName(p.nameKey, COMMA), ...x.num(p.amtN), clip('roobaai_kadan'), gap(STOP), clip('mottham_baaki'), ...x.num(p.totalN)],
   payment_saved: (p, x) => [...x.optName(p.nameKey, COMMA), ...x.num(p.amtN), clip('roobaai_kuduthaar'), gap(STOP), clip('innum_baaki'), ...x.num(p.totalN)],
   balance: (p, x) => [...x.optName(p.nameKey, COMMA), clip('baaki'), ...x.num(p.totalN), clip('roobaai')],
   balance_zero: (p, x) => [...x.optName(p.nameKey, COMMA), clip('baaki_illa')],
@@ -180,6 +183,7 @@ const TA_PLANS = {
   collect_none: () => [clip('vasool_illa')],
   pay_qr: (p, x) => [...x.optName(p.nameKey, COMMA), ...x.num(p.amtN), clip('roobaai'), gap(STOP), clip('qr_kaattren')],
   today_summary: (p, x) => [clip('innikku'), ...x.num(p.creditN), clip('roobaai_kadan'), gap(COMMA), ...x.num(p.paymentN), clip('roobaai_varavu'), gap(STOP), clip('mottham_baaki'), ...x.num(p.totalN)],
+  sales_today: (p, x) => [clip('innikku_virpanai'), ...x.num(p.salesN), clip('roobaai'), gap(COMMA), clip('adhula_rokkam'), ...x.num(p.cashN), clip('roobaai')],
   ask_amount: () => [clip('ask_amount')],
   ask_who: () => [clip('ask_who')],
   ask_which: (p, x) => (x.hasName(p.aKey) && x.hasName(p.bKey)
@@ -222,6 +226,9 @@ export function planReply(reply, has) {
   const x = {
     variant: reply.variant || 0,
     hasName,
+    cannot: (what) => {
+      throw new Missing(what);
+    },
     name: (k) => {
       if (!hasName(k)) throw new Missing(`name:${k}`);
       return [clip(`name:${k}`)];

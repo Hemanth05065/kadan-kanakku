@@ -14,7 +14,12 @@ export const DEMO_SCRIPT = [
   { say: 'sari', note: 'Confirmed' },
   { say: 'Last-a pottadha cancel pannu', note: 'Voice undo' },
   { say: 'Ravi, two kilo arisi, nootri irubathu, kadan', note: 'Mixed Tamil + English numbers: "2 kilo" is a quantity, ₹120 is the price' },
+  { say: 'Received 50 kg rice stock', note: 'Goods arrive: added to the stock' },
+  { say: 'Sold 2 kg sugar to Ravi on credit', note: 'One sentence, two books: priced from the price list, off the stock, on his account' },
+  { say: 'Ravi ko aadha kilo cheeni udhaar', note: 'Hindi: cheeni is the same sugar, aadha kilo is 500 g' },
+  { say: 'arisi 5 kilo rokkam vithen', note: 'Cash sale: no name needed, no balance touched' },
+  { say: 'sakkarai stock evlo?', note: 'Stock question' },
   { say: 'How much does Lakshmi owe?', note: 'Spoken in English, answered in English' },
   { say: 'Ravi ka kitna baaki hai?', note: 'Hindi works too' },
-  { say: 'Indru kanakku evlo?', note: "Closing time: today's summary" },
+  { say: 'Indru kanakku evlo?', note: "Closing time: sales, cash, credit and what is running low" },
 ];

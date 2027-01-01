@@ -1,5 +1,5 @@
-// POST JSON { transcript, customers: [{id,name,name_ta?,aliases?}], context?: {awaiting?, pending?} }
-// -> validated parse { intent, customer_name, customer_id, amount, items, yes_no, language, confidence }
+// POST JSON { transcript, customers: [{id,name,name_ta?,aliases?}], products?: [name], context?: {awaiting?, pending?} }
+// -> validated parse { intent, customer_name, customer_id, amount, items, lines, yes_no, language, confidence }
 //
 // Turns a Tamil / English / Hindi / Telugu (or code-mixed) counter utterance into a structured ledger command
 // with an open-weight LLM (Qwen, Llama, Gemma, gpt-oss...) behind any OpenAI-compatible
@@ -8,7 +8,7 @@
 // validated with zod before it reaches the app.
 import { z } from "npm:zod@4.6.7";
 import { json, notConfigured, preflight } from "../_shared/http.ts";
-import { INTENTS, JSON_SCHEMA, LANGS, SYSTEM } from "../_shared/nlu-prompt.ts";
+import { INTENTS, JSON_SCHEMA, LANGS, SYSTEM, UNITS } from "../_shared/nlu-prompt.ts";
 
 const BASE_URL = (Deno.env.get("LLM_BASE_URL") ?? "").replace(/\/+$/, "");
 const API_KEY = Deno.env.get("LLM_API_KEY") ?? "";
@@ -21,6 +21,11 @@ const ParseSchema = z.object({
   customer_id: z.string().max(64).nullable().catch(null),
   amount: z.coerce.number().positive().max(10_000_000).nullable().catch(null),
   items: z.array(z.string().max(40)).max(12).catch([]),
+  lines: z.array(z.object({
+    item: z.string().max(40),
+    qty: z.coerce.number().positive().max(100_000).nullable().catch(null),
+    unit: z.enum(UNITS as [string, ...string[]]).nullable().catch(null),
+  })).max(12).catch([]),
   yes_no: z.enum(["yes", "no"]).nullable().catch(null),
   language: z.enum(LANGS as [string, ...string[]]).catch("ta"),
   confidence: z.coerce.number().min(0).max(1).catch(0.5),
@@ -38,7 +43,7 @@ async function complete(userContent: string, format: Format, signal: AbortSignal
   const body: Record<string, unknown> = {
     model: MODEL,
     temperature: 0,
-    max_tokens: 400,
+    max_tokens: 600,
     messages: [
       { role: "system", content: SYSTEM },
       { role: "user", content: userContent },
@@ -86,8 +91,9 @@ Deno.serve(async (req) => {
       ...(Array.isArray(c.aliases) && c.aliases.length ? { aliases: c.aliases.slice(0, 8).map(String) } : {}),
     }))
     : [];
+  const products = Array.isArray(body?.products) ? body.products.slice(0, 200).map((p: any) => String(p).slice(0, 80)) : [];
   const context = body?.context && typeof body.context === "object" ? body.context : null;
-  const userContent = JSON.stringify({ utterance: transcript, customers, context });
+  const userContent = JSON.stringify({ utterance: transcript, customers, products, context });
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);

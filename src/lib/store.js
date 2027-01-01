@@ -5,9 +5,10 @@ import { db, getMeta, setMeta, clearAll } from './db.js';
 import { CLOUD, LIMITS } from './config.js';
 import { uuid, nowIso } from './util.js';
 import { skeleton } from './translit.js';
+import { findProduct, stockLevels, lowStock } from './products.js';
 import { balances, todayStats, totalPending, customersByPending, recentEntries, reviewQueue, isLive } from './ledger.js';
 import { buildNameIndex } from './names.js';
-import { generateDemo } from './seed.js';
+import { generateDemo, generateGoods } from './seed.js';
 import { supabase } from './supabase.js';
 
 const DEFAULT_SETTINGS = {
@@ -27,6 +28,8 @@ let state = {
   customers: [],
   aliases: [],
   entries: [],
+  products: [],
+  moves: [], // stock received and corrected; sales are in the entries
   outbox: 0,
   syncing: false,
   lastSync: null,
@@ -64,7 +67,10 @@ export function useLedger() {
   const s = useStore();
   return useMemo(() => {
     const bal = balances(s.entries);
+    const stock = stockLevels(s.moves, s.entries);
     return {
+      stock,
+      low: lowStock(s.products, stock),
       bal,
       today: todayStats(s.entries),
       pending: totalPending(bal),
@@ -74,7 +80,7 @@ export function useLedger() {
       customerById: new Map(s.customers.map((c) => [c.id, c])),
       nameIndex: buildNameIndex(s.customers, s.aliases),
     };
-  }, [s.entries, s.customers, s.aliases]);
+  }, [s.entries, s.customers, s.aliases, s.products, s.moves]);
 }
 
 // ── loading ──────────────────────────────────────────────────────────────────
@@ -83,10 +89,10 @@ const LOCAL_SHOP = { id: 'local-shop', name: 'Demo Kadai', lang: 'ta' };
 
 async function loadRows() {
   const d = await db();
-  const [customers, aliases, entries, outbox] = await Promise.all([
-    d.getAll('customers'), d.getAll('aliases'), d.getAll('entries'), d.count('outbox'),
+  const [customers, aliases, entries, products, moves, outbox] = await Promise.all([
+    d.getAll('customers'), d.getAll('aliases'), d.getAll('entries'), d.getAll('products'), d.getAll('stock_moves'), d.count('outbox'),
   ]);
-  return { customers, aliases, entries, outbox };
+  return { customers, aliases, entries, products, moves, outbox };
 }
 
 export async function initStore() {
@@ -97,6 +103,8 @@ export async function initStore() {
     shop = LOCAL_SHOP;
     await setMeta('shop', shop);
     await seedInto(shop);
+  } else if (!CLOUD && !(await (await db()).count('products'))) {
+    await seedGoods(shop); // a demo shop from before the app kept stock
   }
   setState({ settings, shop, lastSync, ...(await loadRows()), ready: true });
 }
@@ -115,7 +123,7 @@ export async function switchShop(shop) {
 
 export async function resetDevice() {
   await clearAll();
-  setState({ shop: null, customers: [], aliases: [], entries: [], outbox: 0, lastSync: null });
+  setState({ shop: null, customers: [], aliases: [], entries: [], products: [], moves: [], outbox: 0, lastSync: null });
 }
 
 export async function resetDemo() {
@@ -140,6 +148,32 @@ export async function seedInto(shop) {
     if (CLOUD) tx.objectStore('outbox').add({ table: 'entries', row: e });
   }
   await tx.done;
+  await seedGoods(shop);
+}
+
+/** The everyday items with sample prices and an opening count. */
+async function seedGoods(shop, { counts = true } = {}) {
+  const { products, moves } = generateGoods(shop.id);
+  const d = await db();
+  const have = (await d.getAll('products')).filter((p) => !p.deleted_at);
+  const tx = d.transaction(['products', 'stock_moves', 'outbox'], 'readwrite');
+  const put = (table, row) => {
+    tx.objectStore(table).put(row);
+    if (CLOUD) tx.objectStore('outbox').add({ table, row });
+  };
+  for (const p of products) {
+    if (have.some((h) => h.key === p.key)) continue;
+    put('products', counts ? p : { ...p, price: null });
+    if (counts) put('stock_moves', moves.find((m) => m.product_id === p.id));
+  }
+  await tx.done;
+}
+
+/** A real shop starts from the everyday items, with its own prices and counts to fill in. */
+export async function addCommonProducts() {
+  await seedGoods(state.shop, { counts: state.mode === 'local' });
+  setState(await loadRows());
+  writeHooks.forEach((h) => h());
 }
 
 export async function loadDemoIntoShop() {
@@ -164,7 +198,7 @@ const replaceIn = (list, row) => {
   return copy;
 };
 
-const MEM = { customers: 'customers', aliases: 'aliases', entries: 'entries' };
+const MEM = { customers: 'customers', aliases: 'aliases', entries: 'entries', products: 'products', stock_moves: 'moves' };
 
 async function putRow(table, row) {
   const d = await db();
@@ -246,6 +280,7 @@ export async function addEntry(fields, audio = null) {
     type: fields.type ?? null,
     amount: fields.amount ?? null,
     items: fields.items || [],
+    lines: fields.lines || [],
     transcript: fields.transcript ?? null,
     audio_path: audio_path ?? fields.audio_path ?? null,
     confidence: fields.confidence ?? null,
@@ -269,11 +304,88 @@ export async function removeEntry(id) {
   return updateEntry(id, { deleted_at: nowIso() });
 }
 
-/** The most recent live entry that voice undo may cancel. */
+// ── goods ────────────────────────────────────────────────────────────────────
+
+export async function addProduct(fields) {
+  return putRow('products', {
+    ...base(),
+    id: uuid(),
+    key: fields.key ?? null,
+    name: String(fields.name).trim().slice(0, 80),
+    name_ta: fields.name_ta?.trim() || null,
+    unit: fields.unit || 'piece',
+    price: fields.price ?? null,
+    low_at: fields.low_at ?? null,
+  });
+}
+
+export async function updateProduct(id, patch) {
+  const cur = state.products.find((p) => p.id === id);
+  return cur ? putRow('products', { ...cur, ...patch, updated_at: nowIso() }) : null;
+}
+
+export const removeProduct = (id) => updateProduct(id, { deleted_at: nowIso() });
+
+/** The product a stock or price command is about, added to the shop's list if it is new. */
+async function productFor({ product_id, product }) {
+  return state.products.find((p) => p.id === product_id) || findProduct(product?.name, state.products) || addProduct(product);
+}
+
+/**
+ * Record goods received (kind 'in') or a corrected count (kind 'count', qty = what is really
+ * there). A correction is stored as the difference, so sales made on other phones still count.
+ * Returns an undoable row covering all the goods in the sentence.
+ */
+export async function addStock(moves) {
+  const batch = uuid();
+  let last = null;
+  for (const m of moves) {
+    const product = await productFor(m);
+    const now = stockLevels(state.moves, state.entries).get(product.id);
+    let qty = Number(m.qty);
+    if (m.kind === 'count') {
+      // Sales before the first count were never taken off anything: start level with them.
+      qty -= now ?? stockLevels([{ product_id: product.id, qty: 0 }], state.entries).get(product.id);
+    } else if (now === undefined) {
+      qty -= stockLevels([{ product_id: product.id, qty: 0 }], state.entries).get(product.id);
+    }
+    last = await putRow('stock_moves', {
+      ...base(), id: uuid(), product_id: product.id, kind: m.kind, qty: Math.round(qty * 1000) / 1000, batch,
+      transcript: m.transcript ?? null, lang: m.lang ?? null,
+    });
+  }
+  return last;
+}
+
+let lastPrice = null; // the last price change, so "cancel" can put the old price back
+
+export async function setPrice({ price, lang, ...which }) {
+  const product = await productFor(which);
+  lastPrice = { id: `price:${product.id}`, product_id: product.id, was: product.price, lang, created_at: nowIso() };
+  await updateProduct(product.id, { price });
+  return lastPrice;
+}
+
+/** Take back whatever was saved last: an entry, goods received, or a price. */
+export async function undoRow(id) {
+  if (lastPrice?.id === id) {
+    const { product_id, was } = lastPrice;
+    lastPrice = null;
+    return updateProduct(product_id, { price: was });
+  }
+  const move = state.moves.find((m) => m.id === id);
+  if (!move) return removeEntry(id);
+  for (const m of state.moves.filter((x) => !x.deleted_at && (x.id === id || (move.batch && x.batch === move.batch)))) {
+    await putRow('stock_moves', { ...m, deleted_at: nowIso(), updated_at: nowIso() });
+  }
+  return move;
+}
+
+/** The most recent change that voice undo may cancel: an entry, stock, or a price. */
 export function lastUndoable() {
   const cutoff = Date.now() - LIMITS.UNDO_WINDOW_MIN * 60000;
-  return state.entries
-    .filter((e) => isLive(e) && new Date(e.created_at).getTime() >= cutoff)
+  return [...state.entries.filter(isLive), ...state.moves.filter((m) => !m.deleted_at), ...(lastPrice ? [lastPrice] : [])]
+    .filter((e) => new Date(e.created_at).getTime() >= cutoff)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] || null;
 }
 
@@ -294,6 +406,8 @@ export async function audioBlob(entryId) {
 
 // ── used by the sync engine ──────────────────────────────────────────────────
 
+const NUMERIC = ['amount', 'price', 'low_at', 'qty']; // Postgres numerics arrive as strings
+
 /** Merge rows pulled from the server, skipping rows with unsent local changes. */
 export async function applyRemote(table, rows, pendingIds) {
   if (!rows.length) return;
@@ -302,7 +416,8 @@ export async function applyRemote(table, rows, pendingIds) {
   let list = state[MEM[table]];
   for (const r of rows) {
     if (pendingIds.has(r.id)) continue;
-    const row = table === 'entries' ? { ...r, amount: r.amount === null ? null : Number(r.amount) } : r;
+    const row = { ...r };
+    for (const k of NUMERIC) if (row[k] != null) row[k] = Number(row[k]);
     tx.store.put(row);
     list = replaceIn(list, row);
   }

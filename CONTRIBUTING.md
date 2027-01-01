@@ -7,7 +7,7 @@ Thanks for helping shopkeepers keep their books by voice. Everything here is MIT
 ```bash
 npm install
 npm run dev        # demo mode: no keys needed, data stays in the browser
-npm test           # 250+ tests, ~2 s, no network
+npm test           # 330 tests, ~2 s, no network
 ```
 
 Server features (phone login, sync, Whisper large-v3, the LLM) need Supabase and an
@@ -20,6 +20,7 @@ OpenAI-compatible model server; see the README.
 | Spoken replies, labels, vocabulary, number words | `src/i18n/<lang>.js` |
 | Number parsing (any language, mixed) | `src/lib/numbers.js` |
 | Name matching by sound, transliteration | `src/lib/names.js`, `src/lib/translit.js` |
+| Items, units, prices, stock | `src/lib/products.js` |
 | On-device understanding | `src/lib/localParser.js` |
 | Conversation rules (confirm, ask, undo…) | `src/voice/decide.js` (pure, well tested) |
 | Mic, quality gate, Whisper, voice | `src/voice/` |

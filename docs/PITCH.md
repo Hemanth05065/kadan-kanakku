@@ -7,9 +7,11 @@
 | Time | Say | Show |
 |---|---|---|
 | 0:00–0:20 | "Every kirana shop in Tamil Nadu runs a credit book. Dozens of entries a day, at a noisy counter, hands full. Entries get skipped, amounts get disputed, and month-end becomes an argument. Ledger apps need typing, in English. These owners have no time for that." | Title slide or a photo of a paper *kadan* notebook |
-| 0:20–1:20 | "So we made the ledger listen. Watch." Press **▶ Demo** (Home, top right). Narrate the captions as they appear. | Demo autopilot: credit → payment → balance → *Murugasan* (asks which, learns the alias) → new customer → ₹2,500 (confirms first) → voice undo → "two kilo arisi, nootri irubathu" = ₹120 → English → Hindi → today's summary |
+| 0:20–1:20 | "So we made the ledger listen. Watch." Press **▶ Demo** (Home, top right). Narrate the captions as they appear. | Demo autopilot: credit → payment → balance → *Murugasan* (asks which, learns the alias) → new customer → ₹2,500 (confirms first) → voice undo → "two kilo arisi, nootri irubathu" = ₹120 → goods received → **"Sold 2 kg sugar to Ravi on credit"** (priced, charged, off the stock) → Hindi *aadha kilo cheeni* → cash sale → stock question → English → Hindi → today's sales summary |
 | 1:20–1:40 | "Every entry keeps its voice clip. When a customer says *I never took that*, you press play." Open a customer → ▶ on an entry → **Statement** → Save PDF / WhatsApp. | Customer page, statement |
 | 1:40–2:00 | "And it's fully open source. Whisper and open LLMs on a server you own, or Whisper running *inside the phone* when there's no internet. Turn on airplane mode, it still works." | Settings → On-device AI (✓ Ready offline), architecture slide |
+
+The line to land, straight from the challenge: "Sold 2 kg sugar to Ravi on credit" updates his account **and** the stock from one sentence. Open **Stock** afterwards to show it.
 
 Before the event: put a UPI ID in Settings so the QR moment works ("Murugan anna-ku QR kaattu", then scan it with a phone from the audience).
 
@@ -19,10 +21,10 @@ Before the event: record the **shop voice** on the demo phone (Settings → Shop
 
 ## Numbers worth saying
 
-- **273 automated tests**: number parsing in 4 languages, every spoken reply in the brief word for word, conversation flows, audio quality gate, hands-free sentence cutting and chatter filtering, the collection list, UPI pay links, offline sync, shop-voice stitching and Tamil number words, and the real database schema with row-level security (run on PostgreSQL via PGlite).
-- **Understanding eval** (`npm run eval:nlu`): 77 counter phrases across Tamil (Latin and Tamil script, regional phrasing), English, Hindi and Telugu, all-three-right (intent, customer, amount) **100%**, and **0 silent wrong saves**: a wrong entry is never confident enough to be saved without asking. Honest caveat: we wrote these phrases; the Accuracy lab exists to measure real shopkeepers' voices.
+- **330 automated tests**: number parsing in 4 languages, every spoken reply in the brief word for word, conversation flows, audio quality gate, hands-free sentence cutting and chatter filtering, the collection list, UPI pay links, offline sync, shop-voice stitching and Tamil number words, and the real database schema with row-level security (run on PostgreSQL via PGlite).
+- **Understanding eval** (`npm run eval:nlu`): 105 counter phrases across Tamil (Latin and Tamil script, regional phrasing), English, Hindi and Telugu, all right (intent, customer, amount, goods) **100%**, and **0 silent wrong saves**: a wrong entry is never confident enough to be saved without asking. Honest caveat: we wrote these phrases; the Accuracy lab exists to measure real shopkeepers' voices.
 - **On-device Whisper**: an 11-second clip transcribed in 2.1 s in the browser, no network. **Swanada**, a 27 MB model trained on Indian languages, transcribes 4.5 s of audio in 0.3 s.
-- **App size**: 146 KB gzipped (the QR code part loads only when a QR is shown); the on-device model (73 MB) downloads only if the owner turns it on.
+- **App size**: about 170 KB gzipped (the QR code part loads only when a QR is shown); the on-device model (73 MB) downloads only if the owner turns it on.
 
 ## Likely questions
 
@@ -35,6 +37,8 @@ Before the event: record the **shop voice** on the demo phone (Settings → Shop
 **Hands-free in a busy shop: won't it answer every customer?** No. A 2 MB AI voice detector (Silero) running in the phone cuts the sound into sentences, and outside a conversation the app only acts on a clear ledger command: a name with an amount, a balance question, today's total. Chatter is shown as "ignored" and never answered; a customer's "illa" can never undo an entry. It is deaf while it speaks, so it never hears itself.
 
 **Does it help me get paid?** The home screen says who to collect from today and why ("never paid, 45 days · took ₹310 more this week"), with a WhatsApp reminder one tap away. It leaves alone anyone who paid this week or was reminded yesterday, so it never nags good customers. Every reminder carries a UPI pay link for the exact amount, and at the counter the owner just says "Murugan anna-ku QR kaattu" and turns the phone around. The money goes bank to bank; the app never holds it.
+
+**Where does the price come from?** The shop's own price list, set by voice ("sugar price 48") or on the Stock screen. The code does the multiplication, never the AI, and the amount is read back before it is saved. A price the owner says always wins.
 
 **How do names work if people say them differently?** Names are matched by sound (a "sound skeleton" that folds spelling, script, aspiration and Tamil case endings), honorifics are ignored, and every correction is saved as a shop-specific alias.
 

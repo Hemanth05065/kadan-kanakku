@@ -6,7 +6,7 @@ let dbp = null;
 
 export function db() {
   if (!dbp) {
-    dbp = openDB('kadan-kanakku', 2, {
+    dbp = openDB('kadan-kanakku', 3, {
       upgrade(d, oldVersion) {
         if (oldVersion < 1) {
           d.createObjectStore('customers', { keyPath: 'id' });
@@ -18,6 +18,10 @@ export function db() {
           d.createObjectStore('meta', { keyPath: 'key' });
         }
         if (oldVersion < 2) d.createObjectStore('voice', { keyPath: 'key' }); // { key, wav, ms, rate, at }
+        if (oldVersion < 3) {
+          d.createObjectStore('products', { keyPath: 'id' });
+          d.createObjectStore('stock_moves', { keyPath: 'id' });
+        }
       },
     });
   }
@@ -35,7 +39,7 @@ export async function setMeta(key, value) {
 
 export async function clearAll() {
   const d = await db();
-  const tx = d.transaction(['customers', 'aliases', 'entries', 'audio', 'outbox', 'meta'], 'readwrite');
+  const tx = d.transaction(['customers', 'aliases', 'entries', 'products', 'stock_moves', 'audio', 'outbox', 'meta'], 'readwrite');
   await Promise.all([...tx.objectStoreNames].map((n) => tx.objectStore(n).clear()));
   await tx.done;
 }

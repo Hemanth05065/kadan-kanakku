@@ -6,16 +6,18 @@ import { supabase } from './supabase.js';
 import { getState, setState, onWrite, applyRemote } from './store.js';
 import { debounce } from './util.js';
 
-const SERVER_TABLE = { customers: 'customers', aliases: 'customer_aliases', entries: 'entries' };
+const SERVER_TABLE = { customers: 'customers', aliases: 'customer_aliases', entries: 'entries', products: 'products', stock_moves: 'stock_moves' };
 const COLUMNS = {
   customers: ['id', 'shop_id', 'name', 'name_ta', 'honorific', 'phone', 'last_reminded_at', 'created_at', 'deleted_at'],
   aliases: ['id', 'shop_id', 'customer_id', 'alias', 'created_at', 'deleted_at'],
   entries: [
-    'id', 'shop_id', 'customer_id', 'type', 'amount', 'items', 'transcript', 'audio_path', 'confidence', 'lang',
+    'id', 'shop_id', 'customer_id', 'type', 'amount', 'items', 'lines', 'transcript', 'audio_path', 'confidence', 'lang',
     'source', 'status', 'review_reason', 'suggestion', 'created_at', 'deleted_at',
   ],
+  products: ['id', 'shop_id', 'key', 'name', 'name_ta', 'unit', 'price', 'low_at', 'created_at', 'deleted_at'],
+  stock_moves: ['id', 'shop_id', 'product_id', 'kind', 'qty', 'batch', 'transcript', 'lang', 'created_at', 'deleted_at'],
 };
-const pickCols = (table, row) => Object.fromEntries(COLUMNS[table].map((k) => [k, row[k] ?? null]));
+const pickCols = (table, row) => Object.fromEntries(COLUMNS[table].map((k) => [k, row[k] ?? (k === 'lines' ? [] : null)]));
 
 let running = null;
 
@@ -49,7 +51,7 @@ async function pull() {
   const d = await db();
   const pending = new Set((await d.getAll('outbox')).map((o) => o.row?.id).filter(Boolean));
   let newest = lastSync;
-  for (const table of ['customers', 'aliases', 'entries']) {
+  for (const table of ['customers', 'aliases', 'products', 'stock_moves', 'entries']) {
     let q = supabase.from(SERVER_TABLE[table]).select('*').eq('shop_id', shop.id).order('updated_at').limit(5000);
     if (lastSync) q = q.gt('updated_at', lastSync);
     const { data, error } = await q;
