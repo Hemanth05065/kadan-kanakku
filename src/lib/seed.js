@@ -2,6 +2,7 @@
 // Murugan anna ends at exactly 900 pending, so the spec walkthrough reads naturally:
 // "Murugan anna, 240 roobaai kadan. Mottham baaki 1,140."
 import { uuid } from './util.js';
+import { CATALOG, productFields } from './products.js';
 
 const CUSTOMERS = [
   { name: 'Murugan', name_ta: 'முருகன் அண்ணா', honorific: 'anna', target: 900, freq: 0.75 },
@@ -30,6 +31,17 @@ function mulberry32(seed) {
 }
 
 const round10 = (n) => Math.max(10, Math.round(n / 10) * 10);
+
+/** The everyday items: sample prices, and an opening count from the day the book was started. */
+export function generateGoods(shopId, now = new Date()) {
+  const at = new Date(now.getTime() - 21 * 86400000).toISOString();
+  const row = () => ({ shop_id: shopId, created_at: at, updated_at: at, deleted_at: null });
+  const products = CATALOG.map((c) => ({ ...row(), id: uuid(), ...productFields(c.names.en[0]), price: c.price }));
+  const moves = products.map((p) => ({
+    ...row(), id: uuid(), product_id: p.id, kind: 'in', qty: CATALOG.find((c) => c.key === p.key).opening, batch: null, transcript: null, lang: null,
+  }));
+  return { products, moves };
+}
 
 export function generateDemo(shopId, now = new Date()) {
   const rnd = mulberry32(20261122);

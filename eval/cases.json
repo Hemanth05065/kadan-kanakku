@@ -572,6 +572,316 @@
       "intent": "show_pay",
       "customer": "Murugan",
       "amount": null
+    },
+    {
+      "lang": "en",
+      "text": "Sold 2 kg sugar to Ravi on credit",
+      "intent": "credit",
+      "customer": "Ravi",
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "Selvi half kilo dal credit",
+      "intent": "credit",
+      "customer": "Selvi",
+      "amount": null,
+      "goods": [
+        [
+          "dal",
+          0.5
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "Sold 2 kg sugar for cash",
+      "intent": "cash_sale",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "Sold 3 soap 105 rupees cash",
+      "intent": "cash_sale",
+      "customer": null,
+      "amount": 105,
+      "goods": [
+        [
+          "soap",
+          3
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "Received 50 kg rice stock",
+      "intent": "stock_in",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "rice",
+          50
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "How much sugar is left",
+      "intent": "query_stock",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "en",
+      "text": "Sugar price 48",
+      "intent": "set_price",
+      "customer": null,
+      "amount": 48
+    },
+    {
+      "lang": "en",
+      "text": "Read out today's sales summary",
+      "intent": "query_today",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "ta",
+      "text": "Ravi-ku rendu kilo sakkarai kadan",
+      "intent": "credit",
+      "customer": "Ravi",
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "ரவிக்கு ரெண்டு கிலோ சர்க்கரை கடன்",
+      "intent": "credit",
+      "customer": "Ravi",
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "Selvi akka arai kilo paruppu kadan",
+      "intent": "credit",
+      "customer": "Selvi",
+      "amount": null,
+      "goods": [
+        [
+          "dal",
+          0.5
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "லட்சுமி அக்கா ஒரு லிட்டர் எண்ணெய் 150 ரூபாய் கடன்",
+      "intent": "credit",
+      "customer": "Lakshmi",
+      "amount": 150,
+      "goods": [
+        [
+          "oil",
+          1
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "50 kilo arisi sarakku vandhuchu",
+      "intent": "stock_in",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "rice",
+          50
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "50 கிலோ அரிசி ஸ்டாக் வந்துச்சு",
+      "intent": "stock_in",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "rice",
+          50
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "sakkarai rendu kilo rokkam vithen",
+      "intent": "cash_sale",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "ta",
+      "text": "sakkarai stock evlo irukku",
+      "intent": "query_stock",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "ta",
+      "text": "enna stock kammi",
+      "intent": "query_low",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "ta",
+      "text": "Indru virpanai evlo",
+      "intent": "query_today",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "hi",
+      "text": "Ravi ko do kilo cheeni udhaar",
+      "intent": "credit",
+      "customer": "Ravi",
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "hi",
+      "text": "रवि को दो किलो चीनी उधार",
+      "intent": "credit",
+      "customer": "Ravi",
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "hi",
+      "text": "Lakshmi ko aadha kilo daal udhaar likho",
+      "intent": "credit",
+      "customer": "Lakshmi",
+      "amount": null,
+      "goods": [
+        [
+          "dal",
+          0.5
+        ]
+      ]
+    },
+    {
+      "lang": "hi",
+      "text": "do kilo cheeni nakad becha",
+      "intent": "cash_sale",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "hi",
+      "text": "50 kilo chawal stock aaya",
+      "intent": "stock_in",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "rice",
+          50
+        ]
+      ]
+    },
+    {
+      "lang": "hi",
+      "text": "cheeni kitni bachi hai",
+      "intent": "query_stock",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "hi",
+      "text": "aaj ki bikri batao",
+      "intent": "query_today",
+      "customer": null,
+      "amount": null
+    },
+    {
+      "lang": "te",
+      "text": "Ravi garu rendu kilo chakkera appu",
+      "intent": "credit",
+      "customer": "Ravi",
+      "amount": null,
+      "goods": [
+        [
+          "sugar",
+          2
+        ]
+      ]
+    },
+    {
+      "lang": "te",
+      "text": "50 kilo biyyam stock vachindi",
+      "intent": "stock_in",
+      "customer": null,
+      "amount": null,
+      "goods": [
+        [
+          "rice",
+          50
+        ]
+      ]
+    },
+    {
+      "lang": "te",
+      "text": "chakkera stock entha",
+      "intent": "query_stock",
+      "customer": null,
+      "amount": null
     }
   ]
 }

@@ -5,7 +5,8 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const MIGRATION = readFileSync(new URL('../migrations/20261122000000_init.sql', import.meta.url), 'utf8');
+const MIGRATION = ['20261122000000_init.sql', '20270101000000_goods.sql']
+  .map((f) => readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8')).join('\n');
 
 const SUPABASE_STUB = `
   create role anon nologin;
@@ -190,5 +191,25 @@ describe('audio storage policies', () => {
   it('the bucket is private', async () => {
     const [b] = await q(`select public from storage.buckets where id = 'entry-audio'`);
     expect(b.public).toBe(false);
+  });
+});
+
+describe('goods', () => {
+  const rice = uuid(901);
+  it('staff record stock; strangers see nothing', async () => {
+    await as(OWNER, () => q(`insert into public.products (id, shop_id, key, name, unit, price) values ($1, $2, 'rice', 'rice', 'kg', 60)`, [rice, shopId]));
+    await as(OWNER, () => q(`insert into public.stock_moves (id, shop_id, product_id, kind, qty) values ($1, $2, $3, 'in', 50)`, [uuid(902), shopId, rice]));
+    expect(await as(OWNER, () => q('select qty from public.stock_moves'))).toHaveLength(1);
+    expect(await as(STRANGER, () => q('select * from public.products'))).toEqual([]);
+    expect(await as(STRANGER, () => q('select * from public.stock_moves'))).toEqual([]);
+    await expect(as(STRANGER, () => q(`insert into public.stock_moves (id, shop_id, product_id, kind, qty) values ($1, $2, $3, 'in', 5)`, [uuid(903), shopId, rice]))).rejects.toThrow(/row-level security/);
+  });
+
+  it('a cash sale has goods and no customer; credit still needs one', async () => {
+    const lines = JSON.stringify([{ product_id: rice, name: 'rice', qty: 5, unit: 'kg', price: 60 }]);
+    await as(OWNER, () => q(`insert into public.entries (id, shop_id, type, amount, lines) values ($1, $2, 'cash', 300, $3)`, [uuid(904), shopId, lines]));
+    const [row] = await as(OWNER, () => q('select lines from public.entries where id = $1', [uuid(904)]));
+    expect(row.lines[0].qty).toBe(5);
+    await expect(as(OWNER, () => q(`insert into public.entries (id, shop_id, type, amount) values ($1, $2, 'credit', 300)`, [uuid(905), shopId]))).rejects.toThrow(/confirmed_entries_complete/);
   });
 });

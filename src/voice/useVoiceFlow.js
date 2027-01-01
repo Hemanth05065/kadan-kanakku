@@ -14,7 +14,7 @@ import { isVpa } from '../lib/upi.js';
 import { decide, afterCustomerAdded, fail, todayAnswer, collectAnswer, EMPTY_CONVO } from './decide.js';
 import { reply, PACKS } from '../i18n/index.js';
 import { LIMITS } from '../lib/config.js';
-import { getState, addEntry, updateEntry, removeEntry, addCustomer, addAlias, lastUndoable } from '../lib/store.js';
+import { getState, addEntry, updateEntry, undoRow, addStock, setPrice, addCustomer, addAlias, lastUndoable } from '../lib/store.js';
 import { buildNameIndex } from '../lib/names.js';
 import { uuid } from '../lib/util.js';
 
@@ -37,7 +37,7 @@ const INITIAL = {
   handsFree: null, // { detector: 'silero' | 'loudness' } while hands-free listening is on
 };
 
-const AWAIT_FOR_LLM = { amount: 'amount', customer: 'customer', choice: 'customer', new_customer: 'yes_no', confirm: 'yes_no' };
+const AWAIT_FOR_LLM = { amount: 'amount', customer: 'customer', choice: 'customer', new_customer: 'yes_no', confirm: 'yes_no', confirm_stock: 'yes_no' };
 
 export function useVoiceFlow() {
   const [ui, setUiState] = useState(INITIAL);
@@ -87,6 +87,8 @@ export function useVoiceFlow() {
       customers: s.customers,
       aliases: s.aliases,
       entries: s.entries,
+      products: s.products,
+      moves: s.moves,
       index: buildNameIndex(s.customers, s.aliases),
       replyLang: s.settings.replyLang,
       upi: isVpa(s.settings.upiId),
@@ -110,7 +112,7 @@ export function useVoiceFlow() {
     if (!clip) return;
     reviewedClips.current.add(clipKey);
     const suggestion = parse
-      ? { intent: parse.intent, customer_name: parse.customer_name, customer_id: parse.customer_id, amount: parse.amount, items: parse.items, confidence: parse.confidence }
+      ? { intent: parse.intent, customer_name: parse.customer_name, customer_id: parse.customer_id, amount: parse.amount, items: parse.items, lines: parse.lines, confidence: parse.confidence }
       : null;
     const row = await addEntry(
       { status: 'needs_review', review_reason: reason, transcript, suggestion, source: 'voice', confidence: parse?.confidence ?? null, lang: parse?.language ?? null },
@@ -121,7 +123,7 @@ export function useVoiceFlow() {
 
   const saveEntryFrom = async (action) => {
     const clip = clips.current.get(action.clipKey) || clips.current.get(lastClipKey.current) || null;
-    const entry = await addEntry(action.entry, clip);
+    const entry = action.stock ? await addStock(action.stock) : action.price ? await setPrice(action.price) : await addEntry(action.entry, clip);
     await resolveReviews();
     clips.current.clear();
     justSaved.current = { id: entry.id, at: Date.now() };
@@ -197,7 +199,7 @@ export function useVoiceFlow() {
         setUi({ options: [], payFor: { customerId: action.customerId, amount: action.amount } });
         return say(action.reply, 'idle');
       case 'undo':
-        await removeEntry(action.entryId);
+        await undoRow(action.entryId);
         justSaved.current = null;
         setUi({ options: [], lastSaved: null });
         return say(action.reply, 'idle');
@@ -435,7 +437,7 @@ export function useVoiceFlow() {
   const undoSaved = useCallback(async () => {
     const e = ui.lastSaved;
     if (!e) return;
-    await removeEntry(e.id);
+    await undoRow(e.id);
     justSaved.current = null;
     const r = reply('undo_done', e.lang || 'ta');
     setUi({ lastSaved: null, reply: r });

@@ -54,6 +54,7 @@ export async function reprocessReviews() {
           customer_id: res?.status === 'match' ? res.customer.id : null,
           amount: parse.amount,
           items: parse.items,
+          lines: parse.lines,
           confidence: parse.confidence,
         },
       });

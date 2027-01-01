@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Scores understanding on eval/cases.json: intent, customer and amount must all be right.
+// Scores understanding on eval/cases.json: intent, customer, amount and goods must all be right.
 //
 //   node scripts/eval-nlu.mjs                 on-device grammar only (no network)
 //   node scripts/eval-nlu.mjs --llm           also the open LLM and LLM ⊕ grammar
@@ -27,7 +27,7 @@ async function llmParse(text) {
   const body = {
     model: process.env.LLM_MODEL,
     temperature: 0,
-    max_tokens: 400,
+    max_tokens: 600,
     messages: [
       { role: 'system', content: SYSTEM },
       { role: 'user', content: JSON.stringify({ utterance: text, customers: customers.map(({ id, name, name_ta }) => ({ id, name, name_ta })), context: null }) },
@@ -77,7 +77,7 @@ for (const c of data.cases) {
 const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : '–');
 const langs = [...new Set(data.cases.map((c) => c.lang))];
 console.log(`\n${data.cases.length} cases · ${langs.join(', ')} · ${Date.now() - t0} ms\n`);
-const header = ['engine', 'all-3 right', 'intent', 'customer', 'amount', 'silent wrong saves', ...langs.map((l) => `${l} (all-3)`)];
+const header = ['engine', 'all right', 'intent', 'customer', 'amount', 'goods', 'silent wrong saves', ...langs.map((l) => `${l} (all)`)];
 const rows = engines.map((e) => {
   const r = results[e];
   const count = (k, filter = () => true) => r.filter((x) => filter(x) && x.s[k]).length;
@@ -87,6 +87,7 @@ const rows = engines.map((e) => {
     pct(count('intent'), r.length),
     pct(count('customer'), r.length),
     pct(count('amount'), r.length),
+    pct(count('goods', (x) => x.c.goods), r.filter((x) => x.c.goods).length),
     `${count('silentWrong')}`,
     ...langs.map((l) => pct(count('exact', (x) => x.c.lang === l), r.filter((x) => x.c.lang === l).length)),
   ];

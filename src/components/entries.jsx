@@ -3,6 +3,8 @@ import { AudioButton, BiLabel, Button, Money, Sheet, useT } from './ui.jsx';
 import { useStore, addCustomer, updateEntry } from '../lib/store.js';
 import { rankCustomers, buildNameIndex } from '../lib/names.js';
 import { dayLabel, timeLabel } from '../lib/util.js';
+import { linesFromText } from '../lib/localParser.js';
+import { saleLines, itemLabels, quote } from '../lib/products.js';
 import { parseNumber } from '../lib/numbers.js';
 
 const custLabel = (c) => (c ? (c.honorific ? `${c.name} ${c.honorific}` : c.name) : '—');
@@ -10,6 +12,7 @@ const custLabel = (c) => (c ? (c.honorific ? `${c.name} ${c.honorific}` : c.name
 export function EntryRow({ entry, customer, running, showCustomer = true, onClick }) {
   const { lang, tt } = useT();
   const credit = entry.type === 'credit';
+  const cash = entry.type === 'cash';
   const deleted = Boolean(entry.deleted_at);
   return (
     <li
@@ -17,14 +20,14 @@ export function EntryRow({ entry, customer, running, showCustomer = true, onClic
       onClick={onClick}
     >
       <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold ${credit ? 'bg-red-50 text-red-700' : 'bg-leaf-50 text-leaf-700'}`}
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold ${credit ? 'bg-red-50 text-red-700' : cash ? 'bg-amber-50 text-amber-900' : 'bg-leaf-50 text-leaf-700'}`}
         aria-hidden
       >
-        {credit ? '↑' : '↓'}
+        {cash ? '₹' : credit ? '↑' : '↓'}
       </span>
       <div className="min-w-0 flex-1">
         <p className={`truncate font-semibold ${deleted ? 'line-through' : ''}`}>
-          {showCustomer ? custLabel(customer) : <BiLabel k={credit ? 'credit' : 'payment'} />}
+          {cash ? <BiLabel k="cash_sale" /> : showCustomer ? custLabel(customer) : <BiLabel k={credit ? 'credit' : 'payment'} />}
         </p>
         <p className="truncate text-sm text-stone-500">
           {dayLabel(entry.created_at, lang)} {timeLabel(entry.created_at)}
@@ -34,7 +37,7 @@ export function EntryRow({ entry, customer, running, showCustomer = true, onClic
       </div>
       <div className="text-right">
         <p className={`text-lg font-bold tabular-nums ${credit ? 'text-red-700' : 'text-leaf-700'} ${deleted ? 'line-through' : ''}`}>
-          {credit ? '+' : '−'}<Money value={entry.amount} />
+          {credit || cash ? '+' : '−'}<Money value={entry.amount} />
         </p>
         {running !== undefined && <p className="text-xs text-stone-500 tabular-nums">= <Money value={running} /></p>}
       </div>
@@ -110,7 +113,15 @@ export function EntryEditor({ open, initial, title = 'manual_entry', onSubmit, o
   const [items, setItems] = useState((initial?.items || []).join(', '));
   const [busy, setBusy] = useState(false);
   const amt = /^\s*[\d.,]+\s*$/.test(amount) ? Number(amount.replace(/,/g, '')) : parseNumber(amount);
-  const valid = customerId && amt > 0;
+  const { products } = useStore();
+  const initialItems = (initial?.items || []).join(', ');
+  // The goods as typed: quantities come off the stock and price the sale.
+  const lines = useMemo(
+    () => (items === initialItems && initial?.lines?.some((l) => l.product_id) ? initial.lines : saleLines(linesFromText(items, products), products)),
+    [items, products], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const listPrice = type === 'payment' ? null : quote(lines);
+  const valid = (type === 'cash' || customerId) && amt > 0;
 
   return (
     <Sheet open={open} onClose={onClose} title={<BiLabel k={title} />}>
@@ -122,29 +133,32 @@ export function EntryEditor({ open, initial, title = 'manual_entry', onSubmit, o
           setBusy(true);
           await onSubmit({
             type,
-            customer_id: customerId,
+            customer_id: type === 'cash' ? null : customerId,
             amount: amt,
-            items: items.split(/[,،]/).map((s) => s.trim()).filter(Boolean),
+            items: items === initialItems ? initial?.items || [] : itemLabels(lines),
+            lines: type !== 'payment' && lines.some((l) => l.qty > 0) ? lines : [],
           });
           setBusy(false);
         }}
       >
-        <div className="grid grid-cols-2 gap-3">
-          {['credit', 'payment'].map((k) => (
+        <div className="grid grid-cols-3 gap-2">
+          {['credit', 'payment', 'cash'].map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setType(k)}
               className={`min-h-16 rounded-2xl text-lg font-bold ${type === k ? (k === 'credit' ? 'bg-red-600 text-white' : 'bg-leaf-700 text-white') : 'bg-white ring-1 ring-stone-300'}`}
             >
-              <BiLabel k={k} className="items-center" />
+              <BiLabel k={k === 'cash' ? 'cash_sale' : k} className="items-center" />
             </button>
           ))}
         </div>
-        <label className="block space-y-1">
-          <BiLabel k="customer" className="text-sm font-semibold text-stone-600" />
-          <CustomerPicker value={customerId} onChange={setCustomerId} initialText={initial?.customer_name || ''} />
-        </label>
+        {type !== 'cash' && (
+          <label className="block space-y-1">
+            <BiLabel k="customer" className="text-sm font-semibold text-stone-600" />
+            <CustomerPicker value={customerId} onChange={setCustomerId} initialText={initial?.customer_name || ''} />
+          </label>
+        )}
         <label className="block space-y-1">
           <BiLabel k="amount" className="text-sm font-semibold text-stone-600" />
           <div className="flex items-center rounded-2xl border-2 border-stone-300 bg-white px-4">
@@ -164,10 +178,15 @@ export function EntryEditor({ open, initial, title = 'manual_entry', onSubmit, o
           <input
             value={items}
             onChange={(e) => setItems(e.target.value)}
-            placeholder="arisi, oil"
+            placeholder="sugar 2 kg, oil"
             className="min-h-14 w-full rounded-2xl border-2 border-stone-300 bg-white px-4 text-lg"
           />
         </label>
+        {listPrice && listPrice !== amt && (
+          <button type="button" onClick={() => setAmount(String(listPrice))} className="w-full rounded-xl bg-leaf-50 px-3 py-2 font-semibold text-leaf-800">
+            {t('price')}: <Money value={listPrice} />
+          </button>
+        )}
         <Button type="submit" disabled={!valid || busy} className="w-full">
           {tt('save')}
         </Button>
@@ -188,9 +207,10 @@ const REASON = { offline: 'reason_offline', unclear: 'reason_unclear', noisy: 'r
 
 /** One "Needs review" clip: listen, accept the suggestion, fix it, or discard. */
 export function ReviewCard({ entry, onEdit }) {
-  const { customers } = useStore();
+  const { customers, products } = useStore();
   const { t, en, lang, tt } = useT();
   const s = entry.suggestion;
+  const goods = saleLines(s?.lines, products).some((l) => l.qty > 0) ? saleLines(s.lines, products) : [];
   const cust = s?.customer_id ? customers.find((c) => c.id === s.customer_id) : null;
   const complete = s && ['credit', 'payment'].includes(s.intent) && cust && s.amount > 0;
   return (
@@ -215,14 +235,14 @@ export function ReviewCard({ entry, onEdit }) {
           variant="primary"
           className="text-base"
           disabled={!complete}
-          onClick={() => updateEntry(entry.id, { status: 'confirmed', type: s.intent, customer_id: cust.id, amount: s.amount, items: s.items || [], review_reason: null })}
+          onClick={() => updateEntry(entry.id, { status: 'confirmed', type: s.intent, customer_id: cust.id, amount: s.amount, items: goods.length ? itemLabels(goods) : s.items || [], lines: s.intent === 'credit' ? goods : [], review_reason: null })}
         >
           {t('confirm')}
         </Button>
         <Button
           variant="secondary"
           className="text-base"
-          onClick={() => onEdit({ type: s?.intent === 'payment' ? 'payment' : 'credit', customer_id: cust?.id || null, customer_name: s?.customer_name, amount: s?.amount, items: s?.items || [] })}
+          onClick={() => onEdit({ type: s?.intent === 'payment' ? 'payment' : s?.intent === 'cash_sale' ? 'cash' : 'credit', customer_id: cust?.id || null, customer_name: s?.customer_name, amount: s?.amount, items: goods.length ? itemLabels(goods) : s?.items || [], lines: goods })}
         >
           {t('edit')}
         </Button>

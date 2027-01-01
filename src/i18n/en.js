@@ -1,11 +1,32 @@
 ﻿// English language pack (Indian English). Same shape as ta.js.
 
+// The goods in a sale, when their quantity was said: "2 kg sugar, ".
+const item = (what) => (what ? `${what}, ` : '');
+
 const en = {
   code: 'en',
   name: 'English',
   speechLang: 'en-IN',
 
   labels: {
+    stock: 'Stock',
+    today_sales: "Today's sales",
+    cash_sale: 'Cash sale',
+    cash: 'cash',
+    low_stock: 'Running low',
+    price: 'Price',
+    no_price: 'No price yet',
+    not_counted: 'Not counted yet',
+    add_product: 'New item',
+    unit: 'Unit',
+    low_at: 'Warn me at',
+    stock_in: 'Goods received',
+    stock_count: 'Correct the count',
+    sold: 'Sold',
+    quantity: 'Quantity',
+    load_common: 'Add common items',
+    no_products: 'No items yet',
+    stock_say: 'Say "Received 50 kg rice stock" or "Sugar stock evlo?"',
     app_name: 'Kadan Kanakku',
     home: 'Home',
     customers: 'Customers',
@@ -167,8 +188,8 @@ const en = {
 
   replies: {
     credit_saved: (p) => {
-      const t = `${p.name}, ${p.amt} rupees credit. Total pending ${p.total}.`;
-      return { show: t, say: `${p.nameSay}, ${p.amtSay} rupees credit. Total pending ${p.totalSay}.` };
+      const t = `${p.name}, ${item(p.what)}${p.amt} rupees credit. Total pending ${p.total}.`;
+      return { show: t, say: `${p.nameSay}, ${item(p.whatSay)}${p.amtSay} rupees credit. Total pending ${p.totalSay}.` };
     },
     payment_saved: (p) => {
       const t = `${p.name} paid ${p.amt}. Still pending ${p.total}.`;
@@ -187,6 +208,21 @@ const en = {
       show: `Today ${p.credit} credit, ${p.payment} received. Total pending ${p.total}.`,
       say: `Today ${p.creditSay} credit, ${p.paymentSay} received. Total pending ${p.totalSay}.`,
     }),
+    cash_saved: (p) => ({ show: `${p.what}, ${p.amt} rupees cash sale.`, say: `${p.whatSay}, ${p.amtSay} rupees cash sale.` }),
+    confirm_credit: (p) => ({ show: `${p.name}, ${p.what}, ${p.amt} rupees credit. Correct?`, say: `${p.nameSay}, ${p.whatSay}, ${p.amtSay} rupees credit. Correct?` }),
+    confirm_cash: (p) => ({ show: `${p.what}, ${p.amt} rupees cash sale. Correct?`, say: `${p.whatSay}, ${p.amtSay} rupees cash sale. Correct?` }),
+    stock_added: (p) => ({ show: `${p.item}: ${p.qty} added. Stock now ${p.total}.`, say: `${p.itemSay}: ${p.qtySay} added. Stock now ${p.totalSay}.` }),
+    stock_fixed: (p) => ({ show: `${p.item} stock corrected to ${p.qty}.`, say: `${p.itemSay} stock corrected to ${p.qtySay}.` }),
+    confirm_stock_in: (p) => ({ show: `Add ${p.qty} ${p.item} to stock?`, say: `Add ${p.qtySay} ${p.itemSay} to stock?` }),
+    confirm_stock_set: (p) => ({ show: `${p.item} stock is ${p.qty} now, correct?`, say: `${p.itemSay} stock is ${p.qtySay} now, correct?` }),
+    stock_is: (p) => ({ show: `${p.item}: ${p.total} left.`, say: `${p.itemSay}: ${p.totalSay} left.` }),
+    stock_unknown: (p) => ({ show: `No stock count for ${p.item} yet.`, say: `No stock count for ${p.itemSay} yet.` }),
+    stock_low: (p) => ({ show: `Running low: ${p.list}.`, say: `Running low: ${p.listSay}.` }),
+    stock_low_none: (p) => ({ show: `Nothing is running low.`, say: `Nothing is running low.` }),
+    stock_unit: (p) => ({ show: `Stock unchanged: I count ${p.item} in ${p.unit}.`, say: `Stock unchanged: I count ${p.itemSay} in ${p.unitSay}.` }),
+    price_set: (p) => ({ show: `${p.item}: ${p.amt} rupees per ${p.unit}.`, say: `${p.itemSay}: ${p.amtSay} rupees per ${p.unitSay}.` }),
+    price_unknown: (p) => ({ show: `No price for ${p.item} yet.`, say: `No price for ${p.itemSay} yet.` }),
+    sales_today: (p) => ({ show: `Sales today ${p.sales}, ${p.cash} of it cash.`, say: `Sales today ${p.salesSay}, ${p.cashSay} of it cash.` }),
     ask_amount: () => ({ show: 'How much? Please say again.', say: 'How much? Please say again.' }),
     ask_who: () => ({ show: 'For whom? Say the name.', say: 'For whom? Say the name.' }),
     ask_which: (p) => ({ show: `${p.a} or ${p.b}?`, say: `${p.aSay} or ${p.bSay}?` }),
@@ -223,8 +259,16 @@ const en = {
     payment: ['paid', 'pay', 'payment', 'gave', 'given', 'returned', 'received', 'deposit', 'settled', 'cleared'],
     query: ['balance', 'pending', 'owe', 'owes', 'due', 'dues', 'how', 'much', 'outstanding', 'total', 'summary', 'report'],
     top: ['who', 'top', 'most', 'highest', 'list', 'everyone'],
-    today: ['today', 'todays', 'tonight'],
+    today: ['today', 'todays', 'tonight', 'daily'],
     collect: ['collect', 'collection', 'chase', 'recover', 'recovery'],
+    sold: ['sold', 'sell', 'sale', 'sales'],
+    cash: ['cash'],
+    stock: ['stock', 'inventory', 'left', 'remaining'],
+    arrived: ['received', 'arrived', 'came', 'got', 'restock', 'restocked', 'purchased'],
+    price: ['price', 'rate', 'cost', 'costs'],
+    low: ['low', 'short', 'shortage', 'reorder', 'finished'],
+    fix: ['counted', 'actually', 'only'],
+    each: ['per', 'each'],
     qr: ['qr', 'scan', 'upi', 'gpay', 'phonepe', 'paytm'],
     undo: ['undo', 'cancel', 'delete', 'remove', 'mistake', 'erase', 'previous'],
     add: ['new', 'add', 'create'],
@@ -235,13 +279,13 @@ const en = {
     unit: [
       'kg', 'kgs', 'kilo', 'kilos', 'kilogram', 'litre', 'liter', 'litres', 'liters', 'ltr', 'packet', 'packets',
       'pack', 'packs', 'gram', 'grams', 'gm', 'gms', 'dozen', 'piece', 'pieces', 'pcs', 'bottle', 'bottles', 'box',
-      'boxes', 'half', 'quarter',
+      'boxes', 'half', 'quarter', 'g', 'ml', 'quintal'
     ],
-    filler: [
+    filler: ['read', 'out', 'aloud', 'are', 'there', 'any', 'which', 'running', 
       'and', 'the', 'a', 'an', 'to', 'of', 'for', 'from', 'is', 'was', 'by', 'on', 'with', 'please', 'now',
       'he', 'she', 'they', 'has', 'have', 'his', 'her', 'does', 'do', 'customer', 'account', 'items', 'worth', 'in',
       'at', 'it', 'that', 'this', 'me', 'my', 'last', 'entry', 'name', 'shop', 'kadai', 'amount', 'what', 'tell',
-      'also', 'more', 'only', 'just', 'entries', 'bill', 'money', 'cash', 'him', 'them', 'their', 'back',
+      'also', 'more', 'only', 'just', 'entries', 'bill', 'money', 'him', 'them', 'their', 'back',
       'should', 'shall', 'must', 'need', 'i', 'we', 'show', 'code', 'open',
     ],
     // Sounds, not words: never a customer name, and no vote on the language.

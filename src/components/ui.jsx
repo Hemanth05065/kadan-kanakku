@@ -127,6 +127,7 @@ export function BottomNav({ route, go }) {
   const items = [
     ['home', '#/', '🎙'],
     ['customers', '#/customers', '👥'],
+    ['stock', '#/stock', '📦'],
     ['settings', '#/settings', '⚙'],
   ];
   return (

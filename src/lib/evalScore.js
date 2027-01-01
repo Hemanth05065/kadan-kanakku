@@ -1,5 +1,6 @@
 // Scoring shared by the in-app Accuracy lab and scripts/eval-*.mjs.
 import { tokenize } from './numbers.js';
+import { catalogKey } from './products.js';
 import { parseLocal } from './localParser.js';
 import { buildNameIndex, resolveName, displayName } from './names.js';
 
@@ -40,7 +41,10 @@ export function scoreUnderstanding(expected, transcript, customers, parse = null
   const intent = p.intent === expected.intent;
   const amount = (p.amount ?? null) === (expected.amount ?? null) || Number(p.amount) === Number(expected.amount);
   const customer = String(who ?? '').toLowerCase() === String(expected.customer ?? '').toLowerCase();
-  const exact = intent && amount && customer;
-  const silentWrong = !exact && ['credit', 'payment'].includes(p.intent) && (p.confidence ?? 0) >= 0.8 && Number(p.amount) <= 2000;
-  return { intent, amount, customer, exact, silentWrong, got: { intent: p.intent, customer: who, amount: p.amount ?? null, confidence: p.confidence } };
+  // Goods, where the case lists them: every item and its quantity must be right.
+  const sig = (pairs) => pairs.filter(([, q]) => q > 0).map(([w, q]) => `${catalogKey(w) || w}:${Number(q)}`).sort().join('|');
+  const goods = !expected.goods || sig(expected.goods) === sig((p.lines || []).map((l) => [l.word ?? l.item, l.qty]));
+  const exact = intent && amount && customer && goods;
+  const silentWrong = !exact && ['credit', 'payment', 'cash_sale', 'stock_in', 'stock_set', 'set_price'].includes(p.intent) && (p.confidence ?? 0) >= 0.8 && Number(p.amount) <= 2000;
+  return { intent, amount, customer, goods, exact, silentWrong, got: { intent: p.intent, customer: who, amount: p.amount ?? null, confidence: p.confidence } };
 }

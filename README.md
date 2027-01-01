@@ -31,6 +31,12 @@ Hold the big mic button (or switch on **hands-free** and just talk) the way you 
 | You say | It says back (in your language) |
 |---|---|
 | Murugan anna, 240 rupees, arisi and oil, kadan | Murugan anna, 240 roobaai kadan. Mottham baaki 1,140. |
+| **Sold 2 kg sugar to Ravi on credit** | Ravi, 2 kg sugar, 92 rupees credit. Total pending 712. *(priced from the price list, 2 kg off the stock)* |
+| Ravi ko aadha kilo cheeni udhaar *(Hindi)* | Ravi, 500 gram cheeni, 23 rupaye udhaar. Kul baaki … |
+| Received 50 kg rice stock | rice: 50 kg added. Stock now 130 kg. |
+| arisi 5 kilo rokkam vithen *(cash sale)* | arisi 5 kilo, 300 roobaai rokkam. |
+| Sakkarai stock evlo? | sakkarai 12 kilo irukku. |
+| Sugar price 48 | sugar: 48 rupees per kg. |
 | Murugan anna 100 kuduthaar | Murugan anna 100 kuduthaar. Innum baaki 1,040. |
 | Murugan evlo baaki? | Murugan anna-kku baaki 1,040. |
 | How much does Selvi owe? | Selvi akka owes 2,150. |
@@ -41,7 +47,7 @@ Hold the big mic button (or switch on **hands-free** and just talk) the way you 
 | Last-a pottadha cancel pannu | Seri, cancel pannitten. |
 | *(too far / too noisy)* | Konjam pakkathula vandhu pesunga. *(never guesses)* |
 | *(two failed tries)* | Puriyala. Screen-la type pannunga. → manual form, clip kept in **Needs review** |
-| Indru kanakku evlo? | Indru 3,340 kadan, 100 varavu. Mottham baaki 8,400. |
+| Indru kanakku evlo? | Indru virpanai 3,640, adhula rokkam 300. Indru 3,340 kadan, 100 varavu. Mottham baaki 8,400. Sarakku kammi: muttai 18 pcs. |
 | Murugan anna-ku QR kaattu | Murugan anna, 1,140 roobaai. QR kaattren, scan pannunga. → a UPI QR for exactly 1,140 fills the screen |
 | Ravi ka dedh sau udhaar *(Hindi)* | Ravi, 150 rupaye udhaar. Kul baaki … |
 | Ravi garu rendu vandala yabhai appu *(Telugu)* | Ravi garu, 250 rupayalu appu. Motham baaki … |
@@ -52,14 +58,17 @@ Every entry keeps its **transcript and voice clip** — tap ▶ to replay it whe
 
 **A real voice, not a robot.** In *Settings → Shop voice* someone at the shop records the reply phrases, the Tamil number words (with their joining forms: *irunoothi naappadhu* = 240) and each customer's name, about 15 minutes in all, once. Every reply is then stitched from those clips, the way station announcements are, so the app answers in a real person's voice, offline and with no delay. If a word is missing, that reply uses the phone's voice instead; a name that isn't recorded yet is simply left out. The recorded voice can be saved as a file and opened on a staff phone. With no recorded voice, the app picks the most natural phone voice (Google's Tamil voice on Android, Microsoft's natural voices in Edge) and never reads Tamil in a British or American accent.
 
+**One sentence, two books.** *"Sold 2 kg sugar to Ravi on credit"* goes on Ravi's account and comes off the sugar stock. *Sakkarai*, *cheeni*, *chakkera* and *sugar* are one product; *arai kilo*, *aadha kilo*, *500 gram* and *1/2 kg* are one quantity. The amount comes from the shop's own price list unless the owner says one, and it is always read back. Stock is never stored: it is goods received and corrected, minus live sales, so undoing a sale puts the goods back. The **Stock** screen shows every item's level, price and history, and warns when something runs low. A sentence that could mean either "goods came" or "this is what's left" is asked back.
+
 **Also in the box**
 
 - **Month-end statement** per customer: opening balance, every entry with running balance, closing balance. Save as PDF from the phone's print dialog (renders Tamil/Hindi/Telugu correctly) or send as WhatsApp text.
 - **Collect today** on the home screen: who to ask for money, most urgent first, with the reason in plain words ("no payment for 20 days · took ₹200 more on credit this week") and a one-tap WhatsApp reminder each. It weighs how much is owed by how long it has waited, leaves alone anyone who paid this week or was reminded today or yesterday, and skips tiny balances. 🔊 reads it out, and you can ask by voice: *"Indru yaar kitta vasool pannanum?"*. "Selvi akka kitta 500 vasool aachu" records the money collected.
 - **UPI payments**: add the shop's UPI ID once (Settings). Every customer page then has a QR for the exact balance to scan at the counter (or say *"Murugan anna-ku QR kaattu"*). Every WhatsApp reminder and statement ends with a pay link: a small page that opens GPay / PhonePe / Paytm / BHIM with the shop's UPI ID and the amount filled in. The page needs no account and stores nothing: everything it shows is in the link. Money goes straight from the customer's bank to the shop's; the app never touches it.
+- **Cash sales** by voice or by hand: counted in the day's sales and the stock, never in anyone's balance.
 - **30+ days unpaid** list with one-tap WhatsApp reminders in the customer's language; the app remembers who was reminded when.
 - **Staff accounts**: the owner shares a 6-digit code, staff sign in with their own phone. Staff can add entries but not hard-delete; every entry records who made it.
-- **Today's summary** by voice or button at closing time.
+- **Today's sales summary** by voice or button at closing time: total sales, how much was cash, credit given, money received, what is pending and what is running low.
 - **Demo autopilot** (Home → ▶ Demo): plays a scripted counter conversation through the real pipeline with captions, so a noisy hall can't break a pitch. See [docs/PITCH.md](docs/PITCH.md).
 - **Accuracy lab** (Settings): say test phrases into the real mic and see word error rate and understanding; export the recordings to score other speech engines.
 
@@ -138,7 +147,9 @@ npx supabase start
 npx supabase db reset
 ```
 
-This applies [supabase/migrations](supabase/migrations/20261122000000_init.sql): tables, computed `customer_balances` view, row-level security (each user sees only their shop), the private `entry-audio` bucket, and `create_shop()`. Locally, phone `+91 99999 99999` always accepts OTP `123456` ([config.toml](supabase/config.toml)); for real SMS configure an SMS provider in Supabase Auth.
+This applies [supabase/migrations](supabase/migrations): tables, computed `customer_balances` view, row-level security (each user sees only their shop), the private `entry-audio` bucket, and `create_shop()`. Locally, phone `+91 99999 99999` always accepts OTP `123456` ([config.toml](supabase/config.toml)); for real SMS configure an SMS provider in Supabase Auth.
+
+Updating a shop that already runs in the cloud: apply the new migration (`npx supabase db push`) and redeploy the `understand` function **before** the new app, or sync stops until the tables exist.
 
 Create `.env.local` from [.env.example](.env.example) with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. On first sign-in the app offers to create your shop and load the demo ledger.
 
@@ -175,12 +186,12 @@ The microphone needs HTTPS. Either deploy `dist/` (`npm run build`) to any stati
 ```
 src/
   i18n/            ta.js, en.js, hi.js, te.js — labels, spoken replies, WhatsApp text, parser vocabulary
-  lib/             translit, names (sound matching), numbers, localParser, ledger maths, collect (who to ask for money), IndexedDB store, sync, auth, seed
+  lib/             products (catalogue, units, price list, stock), translit, names (sound matching), numbers, localParser, ledger maths, collect (who to ask for money), IndexedDB store, sync, auth, seed
   voice/           recorder (worklet, VAD/trim, quality gate), whisper.worker + swanada.worker + localWhisper (on-device),
                    stt / nlu / tts routers, decide (conversation brain), useVoiceFlow, reprocess,
                    voicePack (recording script, Tamil number words, sentence stitching), voiceClips (storage, playback),
                    vad + silero + vad.worker + handsFree (hands-free listening)
-  components/, screens/   Home (mic), Customers (+30-day overdue), Customer detail, Statement, Settings, Shop voice, Accuracy lab, Login
+  components/, screens/   Home (mic), Customers (+30-day overdue), Customer detail, Stock, Statement, Settings, Shop voice, Accuracy lab, Login
 supabase/
   migrations/      schema + RLS + storage policies
   functions/       transcribe (Whisper), understand (open LLM), speak (Indic Parler-TTS)
@@ -198,10 +209,11 @@ docs/              PITCH.md (2-minute demo), architecture.svg
 npm test
 ```
 
-250+ tests, no network or Docker needed:
+330 tests, no network or Docker needed:
 
 - number parsing in Tamil, English, Hindi and Telugu (Latin and native scripts), transliteration, sound matching
 - every spoken reply in the brief, asserted word for word, and the clarification / alias / new-customer / large-amount / undo / two-failure flows
+- goods: quantities and units in four languages, pricing, stock through undo and corrections, cash sales and the sales summary
 - the audio quality gate and the Whisper hallucination guard
 - the shop voice: Tamil number words up to 10 lakh, every reply stitched from clips (with and without recorded names), clip clean-up (trim, level, fades; refusing silence, whispers and distortion) and phone-voice choice (never a British voice for Tamil)
 - hands-free: cutting a microphone stream into sentences (pauses inside a sentence, coughs, 15 s cut-off), staying deaf while the app speaks, and which overheard phrases it acts on
@@ -214,7 +226,7 @@ npm test
 npm run eval:nlu
 ```
 
-Scores understanding on [eval/cases.json](eval/cases.json): 77 counter phrases across Tamil (Latin and Tamil script, Chennai/Madurai/Coimbatore phrasing), English, Hindi and Telugu. Current result for the on-device grammar: **100% with intent, customer and amount all right, and 0 "silent wrong saves"** (wrong entries confident enough to save without asking — the number that must stay at zero). Add `--llm` with `LLM_BASE_URL`/`LLM_MODEL` set to score your open LLM and the LLM ⊕ grammar merge with the exact server prompt. Honest caveat: these phrases were written by us; real accuracy comes from real voices:
+Scores understanding on [eval/cases.json](eval/cases.json): 105 counter phrases across Tamil (Latin and Tamil script, Chennai/Madurai/Coimbatore phrasing), English, Hindi and Telugu. Current result for the on-device grammar: **100% with intent, customer, amount and goods all right, and 0 "silent wrong saves"** (wrong entries confident enough to save without asking — the number that must stay at zero). Add `--llm` with `LLM_BASE_URL`/`LLM_MODEL` set to score your open LLM and the LLM ⊕ grammar merge with the exact server prompt. Honest caveat: these phrases were written by us; real accuracy comes from real voices:
 
 ```powershell
 npm run eval:stt -- kadan-eval.json --engine local:onnx-community/whisper-base
@@ -241,6 +253,7 @@ This is a hackathon prototype, but every item below works today in demo mode, fr
 **At the counter**
 - Voice entries: credit, payment, balance questions, today's total and undo, by holding the mic or in hands-free mode, in Tamil (Latin or Tamil script), English, Tanglish, Hindi and Telugu.
 - Every entry is read back aloud and saved 3 seconds later, unless the owner says *"venaam"* or taps Undo.
+- Sales with quantities ("2 kg sugar"), priced from the price list and taken off the stock; cash sales; goods received, stock corrections, stock and price questions.
 - It asks instead of guessing: a missing amount, two names that sound alike (the answer becomes an alias), a new customer, an amount over ₹2,000, or noisy audio. After two failed tries it opens the manual form and keeps the clip in *Needs review*.
 - Every entry keeps its transcript and voice clip, for disputes. A typing box and a manual form work without a mic.
 
@@ -263,7 +276,7 @@ This is a hackathon prototype, but every item below works today in demo mode, fr
 
 **Run and check**
 - One command, no keys and no `.env`: `docker compose up --build` serves the app on port 8080.
-- 273 automated tests and the understanding eval (77 counter phrases, 100%, 0 silent wrong saves) run on every push.
+- 330 automated tests and the understanding eval (105 counter phrases, 100%, 0 silent wrong saves) run on every push.
 
 ### How each part was checked
 
@@ -271,6 +284,7 @@ This is a hackathon prototype, but every item below works today in demo mode, fr
 |---|---|
 | Runs from a fresh clone with one command | ✅ `docker compose up` built and served the app on a clean GitHub runner from a fresh checkout, with no `.env` and no keys. In a fresh Chrome profile, with nothing cached: main screen, typed entries and undo, a payment, a big amount waiting for "yes", a new customer, customers and statement, UPI QR and pay page, Collect today, the Tamil screen, the full demo and working offline |
 | Credit & payment entries saved and confirmed aloud in Tamil or English | ✅ unit tests; in the browser, typed and spoken: recorded speech played into the page as the microphone was transcribed on the device (Whisper base) and saved; still to try on a real phone mic |
+| Quantities, price list, stock, cash sales, sales summary | ✅ unit-tested; typed in the browser: a 2 kg sale priced, charged and taken off the stock, undone again, goods received, a cash sale and the spoken summary; an older demo shop on the device gains the stock list and keeps its ledger. Prices are samples to change. Still to try by real voice |
 | Balance queries correct | ✅ computed live from entries, never stored |
 | New and similar names trigger questions; corrections become aliases | ✅ verified in the browser |
 | Mixed-language numbers parse | ✅ 50+ number tests incl. Tamil script and spoken joining forms (*இருநூத்தி நாப்பது* = 240) |

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 const server = {
   upserts: [],
   uploads: [],
-  rows: { customers: [], customer_aliases: [], entries: [] },
+  rows: { customers: [], customer_aliases: [], entries: [], products: [], stock_moves: [] },
   failNext: null,
   offline: false,
 };
@@ -63,13 +63,13 @@ Object.defineProperty(globalThis.navigator, 'onLine', { get: () => !server.offli
 beforeEach(async () => {
   server.upserts = [];
   server.uploads = [];
-  server.rows = { customers: [], customer_aliases: [], entries: [] };
+  server.rows = { customers: [], customer_aliases: [], entries: [], products: [], stock_moves: [] };
   server.failNext = null;
   server.offline = false;
   await clearAll();
   store.setState({
     mode: 'cloud', session: { user: { id: 'u1' } }, shop: { id: 'shop-1', name: 'Test', lang: 'ta' },
-    customers: [], aliases: [], entries: [], outbox: 0, lastSync: null, syncError: null,
+    customers: [], aliases: [], entries: [], products: [], moves: [], outbox: 0, lastSync: null, syncError: null,
   });
 });
 

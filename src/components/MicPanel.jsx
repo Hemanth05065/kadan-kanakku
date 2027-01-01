@@ -228,7 +228,7 @@ export function VoicePanel({ flow }) {
             onChange={(e) => setText(e.target.value)}
             list="kk-customer-names"
             placeholder="Murugan anna 240 kadan"
-            className="min-h-14 flex-1 rounded-2xl border-2 border-stone-300 bg-white px-4 text-lg"
+            className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-stone-300 bg-white px-4 text-lg"
           />
           <datalist id="kk-customer-names">
             {customers.filter((c) => !c.deleted_at).map((c) => <option key={c.id} value={c.name} />)}

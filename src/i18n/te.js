@@ -1,12 +1,33 @@
 // Telugu language pack (Tenglish on screen, Telugu script for the voice). Same shape as ta.js.
 // Labels not listed here fall back to English.
 
+// The goods in a sale, when their quantity was said: "2 kg sugar, ".
+const item = (what) => (what ? `${what}, ` : '');
+
 const te = {
   code: 'te',
   name: 'తెలుగు',
   speechLang: 'te-IN',
 
   labels: {
+    stock: 'స్టాక్',
+    today_sales: 'ఈరోజు అమ్మకాలు',
+    cash_sale: 'నగదు అమ్మకం',
+    cash: 'నగదు',
+    low_stock: 'తక్కువ స్టాక్',
+    price: 'ధర',
+    no_price: 'ధర లేదు',
+    not_counted: 'ఇంకా లెక్కించలేదు',
+    add_product: 'కొత్త వస్తువు',
+    unit: 'కొలత',
+    low_at: 'హెచ్చరిక స్థాయి',
+    stock_in: 'సరుకు వచ్చింది',
+    stock_count: 'లెక్క సరిచేయి',
+    sold: 'అమ్మినది',
+    quantity: 'పరిమాణం',
+    load_common: 'సాధారణ వస్తువులు చేర్చు',
+    no_products: 'వస్తువులు లేవు',
+    stock_say: '"50 kilo biyyam stock vachindi" లేదా "chakkera stock entha?" చెప్పండి',
     app_name: 'అప్పు లెక్క',
     home: 'హోమ్',
     customers: 'కస్టమర్లు',
@@ -68,7 +89,7 @@ const te = {
   },
 
   replies: {
-    credit_saved: (p) => ({ show: `${p.name}, ${p.amt} rupayalu appu. Motham baaki ${p.total}.`, say: `${p.nameSay}, ${p.amtSay} రూపాయలు అప్పు. మొత్తం బాకీ ${p.totalSay}.` }),
+    credit_saved: (p) => ({ show: `${p.name}, ${item(p.what)}${p.amt} rupayalu appu. Motham baaki ${p.total}.`, say: `${p.nameSay}, ${item(p.whatSay)}${p.amtSay} రూపాయలు అప్పు. మొత్తం బాకీ ${p.totalSay}.` }),
     payment_saved: (p) => ({ show: `${p.name} ${p.amt} ichcharu. Inka baaki ${p.total}.`, say: `${p.nameSay} ${p.amtSay} ఇచ్చారు. ఇంకా బాకీ ${p.totalSay}.` }),
     balance: (p) => ({ show: `${p.name} baaki ${p.total}.`, say: `${p.nameSay} బాకీ ${p.totalSay}.` }),
     balance_zero: (p) => ({ show: `${p.name} ki baaki ledu.`, say: `${p.nameSay}కి బాకీ లేదు.` }),
@@ -83,6 +104,21 @@ const te = {
       show: `Ee roju ${p.credit} appu, ${p.payment} vachindi. Motham baaki ${p.total}.`,
       say: `ఈ రోజు ${p.creditSay} అప్పు, ${p.paymentSay} వచ్చింది. మొత్తం బాకీ ${p.totalSay}.`,
     }),
+    cash_saved: (p) => ({ show: `${p.what}, ${p.amt} rupayalu nagadu.`, say: `${p.whatSay}, ${p.amtSay} రూపాయలు నగదు.` }),
+    confirm_credit: (p) => ({ show: `${p.name}, ${p.what}, ${p.amt} rupayalu appu, correct-aa?`, say: `${p.nameSay}, ${p.whatSay}, ${p.amtSay} రూపాయలు అప్పు, కరెక్టా?` }),
+    confirm_cash: (p) => ({ show: `${p.what}, ${p.amt} rupayalu nagadu, correct-aa?`, say: `${p.whatSay}, ${p.amtSay} రూపాయలు నగదు, కరెక్టా?` }),
+    stock_added: (p) => ({ show: `${p.item} ${p.qty} stock lo cherchanu. Ippudu stock ${p.total}.`, say: `${p.itemSay} ${p.qtySay} స్టాక్‌లో చేర్చాను. ఇప్పుడు స్టాక్ ${p.totalSay}.` }),
+    stock_fixed: (p) => ({ show: `${p.item} stock ${p.qty} ga marchanu.`, say: `${p.itemSay} స్టాక్ ${p.qtySay} గా మార్చాను.` }),
+    confirm_stock_in: (p) => ({ show: `${p.item} ${p.qty} stock lo cherchana?`, say: `${p.itemSay} ${p.qtySay} స్టాక్‌లో చేర్చనా?` }),
+    confirm_stock_set: (p) => ({ show: `${p.item} stock ippudu ${p.qty}, correct-aa?`, say: `${p.itemSay} స్టాక్ ఇప్పుడు ${p.qtySay}, కరెక్టా?` }),
+    stock_is: (p) => ({ show: `${p.item} ${p.total} undi.`, say: `${p.itemSay} ${p.totalSay} ఉంది.` }),
+    stock_unknown: (p) => ({ show: `${p.item} stock inka rayaledu.`, say: `${p.itemSay} స్టాక్ ఇంకా రాయలేదు.` }),
+    stock_low: (p) => ({ show: `Stock takkuva: ${p.list}.`, say: `స్టాక్ తక్కువ: ${p.listSay}.` }),
+    stock_low_none: (p) => ({ show: `Edi takkuva ledu.`, say: `ఏదీ తక్కువ లేదు.` }),
+    stock_unit: (p) => ({ show: `${p.item} lekka ${p.unit} lo undi, stock marchaledu.`, say: `${p.itemSay} లెక్క ${p.unitSay} లో ఉంది, స్టాక్ మార్చలేదు.` }),
+    price_set: (p) => ({ show: `${p.item} oka ${p.unit} ${p.amt} rupayalu.`, say: `${p.itemSay} ఒక ${p.unitSay} ${p.amtSay} రూపాయలు.` }),
+    price_unknown: (p) => ({ show: `${p.item} dhara inka rayaledu.`, say: `${p.itemSay} ధర ఇంకా రాయలేదు.` }),
+    sales_today: (p) => ({ show: `Ee roju ammakalu ${p.sales}, andulo nagadu ${p.cash}.`, say: `ఈ రోజు అమ్మకాలు ${p.salesSay}, అందులో నగదు ${p.cashSay}.` }),
     ask_amount: () => ({ show: 'Entha rupayalu? Malli cheppandi.', say: 'ఎంత రూపాయలు? మళ్ళీ చెప్పండి.' }),
     ask_who: () => ({ show: 'Evariki? Peru cheppandi.', say: 'ఎవరికి? పేరు చెప్పండి.' }),
     ask_which: (p) => ({ show: `${p.a}-aa, ${p.b}-aa?`, say: `${p.aSay}ఆ, ${p.bSay}ఆ?` }),
@@ -112,6 +148,13 @@ const te = {
     top: ['evaru', 'evvaru', 'ekkuva', 'ఎవరు', 'ఎక్కువ'],
     today: ['eeroju', 'roju', 'nedu', 'ఈరోజు', 'రోజు', 'నేడు'],
     collect: ['vasool', 'vasoolu', 'vasulu', 'వసూలు', 'వసూల్'],
+    sold: ['ammanu', 'ammesanu', 'ammakam', 'ammakalu', 'అమ్మాను', 'అమ్మేశాను', 'అమ్మకం', 'అమ్మకాలు'],
+    cash: ['nagadu', 'నగదు', 'క్యాష్'],
+    stock: ['nilva', 'saruku', 'sarukulu', 'migilindi', 'స్టాక్', 'నిల్వ', 'సరుకు', 'మిగిలింది'],
+    arrived: ['vachindi', 'vachchindi', 'vachayi', 'వచ్చింది', 'వచ్చాయి'],
+    price: ['dhara', 'ధర', 'రేటు'],
+    low: ['takkuva', 'ayipoyindi', 'తక్కువ', 'అయిపోయింది'],
+    fix: ['matrame', 'మాత్రమే'],
     qr: ['qr', 'scan', 'upi', 'gpay', 'phonepe', 'paytm', 'స్కాన్'],
     undo: ['teesey', 'teeseyi', 'tappu', 'తీసేయ్', 'తప్పు'],
     add: ['kotha', 'kottha', 'కొత్త'],
@@ -119,9 +162,9 @@ const te = {
     no: ['vaddu', 'kaadu', 'ledu', 'వద్దు', 'కాదు', 'లేదు'],
     honorific: ['garu', 'gaaru', 'babu', 'thammudu', 'chelli', 'bava', 'గారు', 'బాబు', 'అన్న', 'అక్క', 'అమ్మ', 'తమ్ముడు'],
     rupee: ['rupayalu', 'roopayalu', 'rupaayalu', 'రూపాయలు', 'రూపాయి'],
-    unit: ['కిలో', 'లీటర్', 'ప్యాకెట్'],
-    filler: ['chupinchu', 'choopinchu', 'చూపించు', 'ki', 'ku', 'nunchi', 'ee', 'aa', 'inka', 'kuda', 'chesi', 'cheyyi', 'cheyandi', 'cheppu', 'naaku', 'mee', 'డబ్బులు', 'ఈ', 'కి'],
-    items: [
+    unit: ['కిలో', 'లీటర్', 'ప్యాకెట్', 'ara', 'pavu', 'అర', 'పావు', 'గ్రాములు', 'పీస్', 'డజన్'],
+    filler: ['undi', 'unnayi', 'emi', 'ఉంది', 'ఉన్నాయి', 'ఏమి', 'చెప్పు', 'chupinchu', 'choopinchu', 'చూపించు', 'ki', 'ku', 'nunchi', 'ee', 'aa', 'inka', 'kuda', 'chesi', 'cheyyi', 'cheyandi', 'cheppu', 'naaku', 'mee', 'డబ్బులు', 'ఈ', 'కి'],
+    items: [ 'రవ్వ', 'ఉప్పు', 'బిస్కెట్', 'బ్రెడ్',
       'biyyam', 'nune', 'pappu', 'chakkera', 'paalu', 'pindi', 'gudlu', 'ullipayalu', 'tamata', 'sabbu', 'karam',
       'chintapandu', 'neyyi', 'bellam',
       'బియ్యం', 'నూనె', 'పప్పు', 'చక్కెర', 'పాలు', 'పిండి', 'గుడ్లు', 'ఉల్లిపాయలు', 'టమాటా', 'సబ్బు', 'కారం', 'నెయ్యి', 'బెల్లం',
@@ -131,6 +174,7 @@ const te = {
   weakNumbers: [],
 
   numbers: [
+    [1.5, 'add', 'okatinnara', 'ఒకటిన్నర'], [2.5, 'add', 'rendunnara', 'రెండున్నర'],
     [1, 'add', 'okati', 'ఒకటి'], [2, 'add', 'rendu', 'రెండు'], [3, 'add', 'moodu', 'mudu', 'మూడు'],
     [4, 'add', 'naalugu', 'nalugu', 'నాలుగు'], [5, 'add', 'aidu', 'ayidu', 'ఐదు'], [6, 'add', 'aaru', 'ఆరు'],
     [7, 'add', 'edu', 'yedu', 'ఏడు'], [8, 'add', 'enimidi', 'ఎనిమిది'], [9, 'add', 'tommidi', 'తొమ్మిది'],

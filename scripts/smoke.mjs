@@ -104,6 +104,38 @@ await step('Unknown name offers to add a new customer', async () => {
   await page.getByRole('button', { name: /^No/ }).first().click();
 });
 
+await step('A sale with a quantity is priced, charged and taken off the stock', async () => {
+  const t = await totalPending();
+  await typeCommand('Sold 2 kg sugar to Ravi on credit');
+  await see(/Ravi, 2 kg sugar, 92 rupees credit/);
+  await waitTotal(t + 92, 12000);
+  await typeCommand('sugar stock evlo?');
+  await see(/sakkarai 10 kilo irukku/);
+  await typeCommand('last entry cancel');
+  await waitTotal(t);
+  await typeCommand('sugar stock evlo?');
+  await see(/sakkarai 12 kilo irukku/);
+});
+
+await step('Goods received and a cash sale', async () => {
+  const t = await totalPending();
+  await typeCommand('Received 50 kg rice stock');
+  await see(/rice: 50 kg added\. Stock now 130 kg/);
+  await page.waitForTimeout(3500);
+  await typeCommand('Sold 5 kg rice for cash');
+  await see(/5 kg rice, 300 rupees cash sale/);
+  await see('₹300 cash', 12000);
+  expect((await totalPending()) === t, 'a cash sale changed what customers owe');
+  await go('#/stock');
+  await see('125 kg');
+  await go('#/');
+});
+
+await step('The summary reads sales, cash and what is running low', async () => {
+  await typeCommand("read out today's sales summary");
+  await see(/Sales today .*300 of it cash.*Total pending.*Running low: eggs 18 pcs/);
+});
+
 await step('Customers list and search', async () => {
   await go('#/customers');
   for (const n of ['Murugan', 'Lakshmi', 'Ravi', 'Selvi', 'Murugesan', 'Fathima']) await see(n);
@@ -168,8 +200,8 @@ await step('Tamil screen language, then back to English', async () => {
 
 await step('Play demo runs the whole counter conversation', async () => {
   await page.getByRole('button', { name: /Play demo/ }).click();
-  await see('1/14');
-  await see('14/14', 180000);
+  await see('1/19');
+  await see('19/19', 240000);
   await page.getByRole('button', { name: /Play demo/ }).waitFor({ timeout: 60000 });
 });
 

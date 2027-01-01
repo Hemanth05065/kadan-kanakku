@@ -136,7 +136,16 @@ export function handsFreeShouldAct(parse, { engaged = false, justSaved = false }
     case 'query_top':
     case 'query_today':
     case 'query_collect':
+    case 'query_low':
+    case 'stock_in':
+    case 'stock_set':
       return true;
+    case 'cash_sale':
+      return Boolean(parse.lines?.length) || parse.amount != null;
+    case 'set_price':
+    case 'query_stock':
+    case 'query_price':
+      return (parse.confidence ?? 0) >= 0.8; // "arisi evlo?" is usually a customer asking
     case 'undo_last':
     case 'confirm_no':
       return Boolean(justSaved); // "venaam" right after the save chime: the owner taking it back
