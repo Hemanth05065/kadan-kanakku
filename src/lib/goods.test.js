@@ -188,6 +188,35 @@ describe('LLM and grammar together', () => {
     expect(mergeParses({ ...base, intent: 'credit', amount: 2, lines: [] }, local).confidence).toBeLessThan(0.8);
     expect(mergeParses({ ...base, intent: 'payment', amount: 2, lines: [] }, local).confidence).toBeLessThan(0.8);
   });
+  // These are mistakes Qwen 2.5 7B made when we scored it.
+  const both = (text, llm) => mergeParses({ ...base, customer_id: null, customer_name: null, lines: [], amount: null, ...llm }, parseLocal(text, { index }), index);
+  it('drops a price the LLM made up, so the price list is used, and asks', () => {
+    const m = both('Ravi-ku rendu kilo sakkarai kadan', { intent: 'credit', customer_id: 'c3', customer_name: 'Ravi', amount: 200 });
+    expect(m).toMatchObject({ amount: null, customer_id: 'c3' });
+    expect(m.confidence).toBeLessThan(0.8);
+  });
+  it('asks with the amount and the book the grammar heard when the LLM has others', () => {
+    const paid = both('Ravi ne do sau diye', { intent: 'payment', customer_id: 'c3', customer_name: 'Ravi', amount: 250 });
+    expect(paid.amount).toBe(200);
+    expect(paid.confidence).toBeLessThan(0.8);
+    const sold = both('Ravi garu moodu kilo biyyam appu', { intent: 'cash_sale', customer_id: 'c3', customer_name: 'Ravi' });
+    expect(sold.intent).toBe('credit');
+    expect(sold.confidence).toBeLessThan(0.8);
+  });
+  it('does not put a new customer on the nearest account', () => {
+    const m = both('Karthik thambi 50 kadan', { intent: 'credit', customer_id: 'c1', customer_name: 'Murugan', amount: 50 });
+    expect(m.customer_id).toBeNull();
+    expect(m.customer_name.toLowerCase()).toBe('karthik');
+    expect(m.confidence).toBeLessThan(0.8);
+  });
+  it('keeps the account when the name was only heard a little wrong', () => {
+    const m = both('Ravee 50 kadan', { intent: 'credit', customer_id: 'c3', customer_name: 'Ravi', amount: 50 });
+    expect(m).toMatchObject({ customer_id: 'c3', confidence: 0.95 });
+  });
+  it('keeps the price the grammar heard, and the report the owner asked for', () => {
+    expect(both('Sugar price 48', { intent: 'set_price' })).toMatchObject({ intent: 'set_price', amount: 48 });
+    expect(both('Indru virpanai evlo', { intent: 'query_balance' }).intent).toBe('query_today');
+  });
 });
 
 describe('the store', () => {

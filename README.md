@@ -147,7 +147,7 @@ npx supabase start
 npx supabase db reset
 ```
 
-This applies [supabase/migrations](supabase/migrations): tables, computed `customer_balances` view, row-level security (each user sees only their shop), the private `entry-audio` bucket, and `create_shop()`. Locally, phone `+91 99999 99999` always accepts OTP `123456` ([config.toml](supabase/config.toml)); for real SMS configure an SMS provider in Supabase Auth.
+This applies [supabase/migrations](supabase/migrations): tables, computed `customer_balances` view, row-level security (each user sees only their shop), the private `entry-audio` bucket, and `create_shop()`. Locally, phones `+91 99999 99999` and `+91 88888 88888` always accept OTP `123456`, so you can try an owner and a staff phone together ([config.toml](supabase/config.toml)); for real SMS configure an SMS provider in Supabase Auth.
 
 Updating a shop that already runs in the cloud: apply the new migration (`npx supabase db push`) and redeploy the `understand` function **before** the new app, or sync stops until the tables exist.
 

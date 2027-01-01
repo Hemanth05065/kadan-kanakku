@@ -5,9 +5,11 @@
 //   node scripts/eval-nlu.mjs --llm           also the open LLM and LLM ⊕ grammar
 //                                             (needs LLM_BASE_URL, LLM_MODEL, optional LLM_API_KEY)
 //   node scripts/eval-nlu.mjs --min 0.9       exit 1 if the grammar scores below 90 % (CI gate)
+//   node scripts/eval-nlu.mjs --cases f.json    score another file of the same shape (a sample, or transcripts)
 //   node scripts/eval-nlu.mjs --verbose       print every case
 import { readFileSync } from 'node:fs';
 import { parseLocal } from '../src/lib/localParser.js';
+import { CATALOG } from '../src/lib/products.js';
 import { buildNameIndex } from '../src/lib/names.js';
 import { evalCustomers, scoreUnderstanding } from '../src/lib/evalScore.js';
 import { mergeParses } from '../src/voice/nlu.js';
@@ -16,7 +18,8 @@ const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const minArg = args.includes('--min') ? Number(args[args.indexOf('--min') + 1]) : null;
 
-const data = JSON.parse(readFileSync(new URL('../eval/cases.json', import.meta.url), 'utf8'));
+const casesFile = args.includes('--cases') ? args[args.indexOf('--cases') + 1] : new URL('../eval/cases.json', import.meta.url);
+const data = JSON.parse(readFileSync(casesFile, 'utf8'));
 const customers = evalCustomers(data);
 const index = buildNameIndex(customers);
 const score = (c, p) => scoreUnderstanding(c, null, customers, p);
@@ -30,7 +33,7 @@ async function llmParse(text) {
     max_tokens: 600,
     messages: [
       { role: 'system', content: SYSTEM },
-      { role: 'user', content: JSON.stringify({ utterance: text, customers: customers.map(({ id, name, name_ta }) => ({ id, name, name_ta })), context: null }) },
+      { role: 'user', content: JSON.stringify({ utterance: text, customers: customers.map(({ id, name, name_ta }) => ({ id, name, name_ta })), products: CATALOG.map((c) => c.names.en[0]), context: null }) },
     ],
     response_format: { type: 'json_schema', json_schema: { name: 'ledger_command', strict: true, schema: JSON_SCHEMA } },
   };
@@ -70,7 +73,7 @@ for (const c of data.cases) {
       console.warn(`LLM failed on "${c.text}": ${err.message}`);
     }
     results.llm.push({ c, s: llm ? score(c, llm) : { exact: false, intent: false, amount: false, customer: false, got: { error: true } } });
-    results['llm+grammar'].push({ c, s: score(c, mergeParses(llm, local)) });
+    results['llm+grammar'].push({ c, s: score(c, mergeParses(llm, local, index)) });
   }
 }
 

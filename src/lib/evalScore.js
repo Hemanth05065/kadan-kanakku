@@ -45,6 +45,9 @@ export function scoreUnderstanding(expected, transcript, customers, parse = null
   const sig = (pairs) => pairs.filter(([, q]) => q > 0).map(([w, q]) => `${catalogKey(w) || w}:${Number(q)}`).sort().join('|');
   const goods = !expected.goods || sig(expected.goods) === sig((p.lines || []).map((l) => [l.word ?? l.item, l.qty]));
   const exact = intent && amount && customer && goods;
-  const silentWrong = !exact && ['credit', 'payment', 'cash_sale', 'stock_in', 'stock_set', 'set_price'].includes(p.intent) && (p.confidence ?? 0) >= 0.8 && Number(p.amount) <= 2000;
+  // Credit and payment are never saved silently without a known customer: the app asks who it
+  // is, which of two, or whether to add the new name.
+  const asksWho = (!who || who === 'ambiguous' || who.startsWith('new:')) && ['credit', 'payment'].includes(p.intent);
+  const silentWrong = !exact && !asksWho && ['credit', 'payment', 'cash_sale', 'stock_in', 'stock_set', 'set_price'].includes(p.intent) && (p.confidence ?? 0) >= 0.8 && Number(p.amount) <= 2000;
   return { intent, amount, customer, goods, exact, silentWrong, got: { intent: p.intent, customer: who, amount: p.amount ?? null, confidence: p.confidence } };
 }

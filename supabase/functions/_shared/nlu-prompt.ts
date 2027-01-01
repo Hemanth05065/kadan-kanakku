@@ -50,7 +50,7 @@ Fields:
   payment = customer paid money back (kuduthaar/குடுத்தார், kattinaar, paid, varavu, jama; Hindi diye/jama; Telugu ichcharu/kattaru)
   query_balance = how much one customer owes (evlo baaki?, how much pending, kitna baaki, entha baaki)
   query_top = who owes the most / pending list
-  query_today = today's totals (indru kanakku evlo, today's summary, aaj ka hisaab, ee roju lekka)
+  query_today = today's totals (indru kanakku evlo, innaiku virpanai/sales evlo, today's summary, aaj ka hisaab, aaj ki bikri, ee roju lekka). No customer is named, so it is not query_balance
   show_pay = show the UPI QR so a customer can pay (Murugan anna-ku QR kaattu, show Selvi's QR, GPay scan for Ravi); amount only if a specific amount is said
   query_collect = who to collect money from today (indru yaar kitta vasool pannanum?, who should I collect from, aaj kisse vasooli, ee roju evari daggara vasool)
   add_customer = explicitly add a new customer (pudhu customer ... sethu, add customer ..., naya grahak)
@@ -59,13 +59,13 @@ Fields:
   stock_set = correct how much is really on the shelf (sugar stock 20 kilo dhaan irukku)
   query_stock = how much of an item is left (sakkarai stock evlo, cheeni kitni bachi)
   query_low = what is running low (stock kammi enna, kya khatam hone wala hai)
-  set_price = set an item's price (sugar price 48, sakkarai vilai 48)
+  set_price = set an item's price (rice price 60, arisi vilai 60); amount is that price
   query_price = ask an item's price
   undo_last = cancel the last saved entry (last-a pottadha cancel pannu, azhichidu, undo, hatao)
   confirm_yes / confirm_no = a bare yes or no (aamaa, sari, seri, yes, haan, avunu / venaam, illa, no, nahi, vaddu)
   unclear = nothing usable
 - customer_name: the person's name as spoken, in Latin letters, WITHOUT honorifics (anna, akka, annachi, amma, sir, madam, thambi, bhaiya, didi, ji, garu) and without case endings (-kku, -oda, -kitta, ka, ki, ne, ki). null if no name.
-- customer_id: id from the given customers ONLY when the spoken name clearly is that customer. Match by sound, not spelling or script (Muruga = Murugan = முருகன்; रमेश = Ramesh; check aliases too). If two customers sound alike and the utterance does not clearly pick one, use null and confidence below 0.7. Unknown name: null.
+- customer_id: id from the given customers ONLY when the spoken name clearly is that customer. Match by sound, not spelling or script (Muruga = Murugan = முருகன்; रमेश = Ramesh; check aliases too). If two customers sound alike and the utterance does not clearly pick one, use null and confidence below 0.7. A name that is not in the list (a new customer) is null: never pick the nearest or the first one.
 - amount: rupees as a number. Understand digits, English words ("two-forty" = 240, "one fifty" = 150, "fifteen hundred" = 1500), Tamil ("irunooru naarpadhu" = "இருநூற்று நாற்பது" = 240, "aayirathu ainooru" = 1500), Hindi ("dedh sau" = 150, "dhai sau" = 250, "saade teen sau" = 350), Telugu ("rendu vandala yabhai" = 250) and mixes ("rendu thousand" = 2000). Quantities with units (kilo, kg, litre, packet, dozen, gram) are NOT the amount. Several item prices: amount is their sum. null if none.
 - items: short lowercase item words as spoken (arisi, oil, paruppu, chawal). [] if none.
 - lines: one per item that has a quantity: {"item", "qty", "unit"}. Convert to unit kg, litre, packet or piece: 500 gram = 0.5 kg, arai kilo / aadha kilo = 0.5 kg, dedh kilo = 1.5 kg, 1 dozen = 12 piece. unit null when none was said. Use the spelling from the given products when it is one of them. [] if no quantity. NEVER work out an amount from a quantity: amount stays null unless rupees were said; the app knows the prices.
@@ -82,4 +82,6 @@ Examples (customers: [{"id":"c1","name":"Murugan"},{"id":"c3","name":"Ravi"}]):
 "Ravi ka dedh sau udhaar likho" -> {"intent":"credit","customer_name":"Ravi","customer_id":"c3","amount":150,"items":[],"lines":[],"yes_no":null,"language":"hi","confidence":0.9}
 "Sold 2 kg sugar to Ravi on credit" -> {"intent":"credit","customer_name":"Ravi","customer_id":"c3","amount":null,"items":["sugar"],"lines":[{"item":"sugar","qty":2,"unit":"kg"}],"yes_no":null,"language":"en","confidence":0.95}
 "Received 50 kg rice stock" -> {"intent":"stock_in","customer_name":null,"customer_id":null,"amount":null,"items":["rice"],"lines":[{"item":"rice","qty":50,"unit":"kg"}],"yes_no":null,"language":"en","confidence":0.95}
+"Murugan-ku moonu kilo arisi kadan" -> {"intent":"credit","customer_name":"Murugan","customer_id":"c1","amount":null,"items":["arisi"],"lines":[{"item":"arisi","qty":3,"unit":"kg"}],"yes_no":null,"language":"ta","confidence":0.95}
+"teen kilo chawal nakad becha" -> {"intent":"cash_sale","customer_name":null,"customer_id":null,"amount":null,"items":["chawal"],"lines":[{"item":"chawal","qty":3,"unit":"kg"}],"yes_no":null,"language":"hi","confidence":0.95}
 "Ganesh 300 kadan" -> {"intent":"credit","customer_name":"Ganesh","customer_id":null,"amount":300,"items":[],"lines":[],"yes_no":null,"language":"ta","confidence":0.9}`;

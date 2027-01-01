@@ -7,12 +7,23 @@ site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:4173"]
 
 [auth.sms]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 
-# Local dev only: this phone number always accepts OTP 123456 (no SMS is sent).
+# Phone sign-in stays off unless a provider is set. These placeholders switch it on for local
+# development and can send nothing: only the test numbers below can sign in.
+# For a cloud project, set a real provider in the dashboard; don't push this file there.
+[auth.sms.twilio]
+enabled = true
+account_sid = "local-placeholder"
+message_service_sid = "local-placeholder"
+auth_token = "local-placeholder"
+
+# Local dev only: these phone numbers always accept OTP 123456 (no SMS is sent).
+# Two of them, so an owner and a staff member can be tried side by side.
 [auth.sms.test_otp]
 919999999999 = "123456"
+918888888888 = "123456"
 
 [functions.transcribe]
 verify_jwt = true
